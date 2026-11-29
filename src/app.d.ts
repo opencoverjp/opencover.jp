@@ -15,6 +15,10 @@ declare global {
         IMAGE?: {
           fetch(request: Request): Promise<Response>;
         };
+        /** oc-image の OgImages エントリポイント(src/lib/server/og.ts) */
+        OG?: {
+          shelf(isbns: string, options?: { bgColor?: string }): Promise<Response>;
+        };
       };
       context?: { waitUntil(promise: Promise<unknown>): void };
       caches?: { default: Cache };
