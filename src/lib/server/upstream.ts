@@ -3,8 +3,6 @@
  * Centralized here so the host names live in one place.
  */
 export const UPSTREAM = {
-	/** Cover image generation / metadata / OG / random-isbn (oc-image) */
-	image: 'https://oc-image.sugi2000.workers.dev',
 	/** Bibliographic data (oc-bib) */
 	bib: 'https://oc-bib.sugi2000.workers.dev',
 	/** Book styling (oc-style) */
@@ -12,3 +10,14 @@ export const UPSTREAM = {
 	/** Public image CDN */
 	cdn: 'https://image.opencover.jp'
 } as const;
+
+/**
+ * Calls oc-image (OG images, random ISBNs) through the IMAGE service binding.
+ * oc-image has no workers.dev URL. Without the binding (`vite dev`), it falls back
+ * to the public domain, which serves the same routes.
+ */
+export function imageFetch(platform: App.Platform | undefined, path: string, init?: RequestInit): Promise<Response> {
+	const request = new Request(`${UPSTREAM.cdn}${path}`, init);
+	const image = platform?.env?.IMAGE;
+	return image ? image.fetch(request) : fetch(request);
+}
