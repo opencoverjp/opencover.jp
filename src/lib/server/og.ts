@@ -2,7 +2,7 @@
  * Shared OpenGraph image generation: delegates rendering to the upstream
  * `oc-image` worker and returns the PNG (or a 500 on failure).
  */
-import { UPSTREAM } from './upstream';
+import { imageFetch } from './upstream';
 
 /** 生成した OG 画像をキャッシュする秒数(SNS のクローラが来るたびに作り直さない) */
 const OG_MAX_AGE = 60 * 60 * 24;
@@ -15,8 +15,12 @@ export interface OgOptions {
 	bgColor?: string;
 }
 
-export async function fetchOgImage(isbn: string | null, options: OgOptions = {}): Promise<Response> {
-	const response = await fetch(`${UPSTREAM.image}/v1/og/shelf/isbn/${isbn}`, {
+export async function fetchOgImage(
+	platform: App.Platform | undefined,
+	isbn: string | null,
+	options: OgOptions = {}
+): Promise<Response> {
+	const response = await imageFetch(platform, `/v1/og/shelf/isbn/${isbn}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(options)
@@ -50,7 +54,9 @@ export async function cachedOgImage(
 	if (!cache) return generate();
 
 	// 見た目を変えたら OG_CACHE_VERSION を上げる。キーが変わるので古い画像は使われなくなる
+	// クエリは捨てる(ルートは使わない)。残すと ?x=1, ?x=2 … で毎回 oc-image に作らせられる
 	const keyUrl = new URL(request.url);
+	keyUrl.search = '';
 	keyUrl.searchParams.set('_v', OG_CACHE_VERSION);
 	const key = new Request(keyUrl, { method: 'GET' });
 	const hit = await cache.match(key);

@@ -31,6 +31,11 @@
     {
       "binding": "STYLE",
       "service": "oc-style"
+    },
+    {
+      // OG images and random ISBNs (src/lib/server/upstream.ts imageFetch). oc-image's workers.dev is closed
+      "binding": "IMAGE",
+      "service": "oc-image"
     }
   ]
 }

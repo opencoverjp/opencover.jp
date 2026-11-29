@@ -11,6 +11,10 @@ declare global {
           resolveName(name: string): Promise<string>;
           getStyle(name: string): Promise<any>;
         };
+        /** oc-image (src/lib/server/upstream.ts imageFetch) */
+        IMAGE?: {
+          fetch(request: Request): Promise<Response>;
+        };
       };
       context?: { waitUntil(promise: Promise<unknown>): void };
       caches?: { default: Cache };
