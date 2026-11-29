@@ -12,7 +12,7 @@ export const UPSTREAM = {
 } as const;
 
 /**
- * Calls oc-image (OG images, random ISBNs) through the IMAGE service binding.
+ * Calls oc-image (random ISBNs) through the IMAGE service binding. OG images use the OG binding (og.ts).
  * oc-image has no workers.dev URL. Without the binding (`vite dev`), it falls back
  * to the public domain, which serves the same routes.
  */

@@ -1,8 +1,7 @@
 /**
- * Shared OpenGraph image generation: delegates rendering to the upstream
- * `oc-image` worker and returns the PNG (or a 500 on failure).
+ * Shared OpenGraph image generation: delegates rendering to oc-image's
+ * OgImages.shelf RPC (the OG service binding) and returns the JPEG (or a 500 on failure).
  */
-import { imageFetch } from './upstream';
 
 /** 生成した OG 画像をキャッシュする秒数(SNS のクローラが来るたびに作り直さない) */
 const OG_MAX_AGE = 60 * 60 * 24;
@@ -20,11 +19,10 @@ export async function fetchOgImage(
 	isbn: string | null,
 	options: OgOptions = {}
 ): Promise<Response> {
-	const response = await imageFetch(platform, `/v1/og/shelf/isbn/${isbn}`, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify(options)
-	});
+	// oc-image は OG を公開の HTTP ルートでは描かない。binding が無い(vite dev)ときは作れない
+	const og = platform?.env?.OG;
+	if (!og) return new Response('OG binding is not available', { status: 503 });
+	const response = await og.shelf(isbn ?? '', options);
 
 	if (!response.ok) {
 		return new Response('Failed to generate image', { status: 500 });

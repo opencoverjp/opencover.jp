@@ -33,9 +33,15 @@
       "service": "oc-style"
     },
     {
-      // OG images and random ISBNs (src/lib/server/upstream.ts imageFetch). oc-image's workers.dev is closed
+      // Random ISBNs (src/lib/server/upstream.ts imageFetch). oc-image's workers.dev is closed
       "binding": "IMAGE",
       "service": "oc-image"
+    },
+    {
+      // OG images: RPC OgImages.shelf (src/lib/server/og.ts). oc-image has no public OG route
+      "binding": "OG",
+      "service": "oc-image",
+      "entrypoint": "OgImages"
     }
   ]
 }
