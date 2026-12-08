@@ -3,7 +3,7 @@ import type { PageServerLoad } from './$types';
 import { env } from '$env/dynamic/private';
 import isbn3 from 'isbn3';
 
-const AMAZON_TAG = 'opencoverjp-22';
+const AMAZON_TAG = 'opencover-22';
 
 /** 楽天ブックスのアフィリエイトURLを取得する。APIが失敗した場合は汎用のアフィリエイトリンクにフォールバックする。 */
 async function rakutenUrl(isbn13: string): Promise<string> {
