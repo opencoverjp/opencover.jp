@@ -378,7 +378,8 @@
                 text="opencoverの本棚"
                 image={`/api/og/${books.map((b) => b.isbn).join(",")}`}
                 onopenchange={handleShareOpenChange}
-              />
+                spineIsbns={books.map((b) => b.isbn)}
+              /><!-- spineIsbns: EXPERIMENT(spine-share) -->
             {/if}
           {/snippet}
         </Bookshelf>

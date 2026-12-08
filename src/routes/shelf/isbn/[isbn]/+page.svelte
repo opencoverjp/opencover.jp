@@ -93,7 +93,8 @@
           url={meta.url}
           text={meta.title}
           image={`/api/og/${books.map((b) => b.isbn).join(",")}`}
-        />
+          spineIsbns={books.map((b) => b.isbn)}
+        /><!-- spineIsbns: EXPERIMENT(spine-share) -->
       {/snippet}
     </Bookshelf>
   </div>

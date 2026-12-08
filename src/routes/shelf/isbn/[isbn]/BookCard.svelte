@@ -1,9 +1,13 @@
 <script lang="ts">
   import isbn3 from "isbn3";
+  import { MediaQuery } from "svelte/reactivity";
   import BookSpine from "$lib/BookSpine.svelte";
 
-  // 背表紙は Bookshelf(新書で高さ 400px)の 2 倍の大きさで表示し、カードの下端で切り取る
+  // 背表紙は Bookshelf(新書で高さ 400px)の 2 倍の大きさで表示し、カードの下端で切り取る。
+  // モバイル(Tailwind の md 未満)ではその 75% にする
   const SPINE_SCALE = (2 * 400) / 865;
+  const isMobile = new MediaQuery("max-width: 767.98px");
+  const spineScale = $derived(isMobile.current ? SPINE_SCALE * 0.75 : SPINE_SCALE);
   // 背表紙の列の幅(背表紙の実際の幅に合わせる。読み込み前は新書の幅相当)
   let spineWidth = $state(76);
 
@@ -25,7 +29,7 @@
       label: "探す",
       sites: [
         { name: "calil", label: "図書館 (カーリル)" },
-        { name: "cinii", label: "大学図書館 (CiNii Books)" },
+        { name: "cinii", label: "大学図書館 (CiNii)" },
       ],
     },
     {
@@ -50,16 +54,18 @@
      高さは Bookshelf(h-[500px])に揃え、内容が多いときだけ伸ばす -->
 <section class="relative mb-4 flex flex-col min-h-[500px] border-2 border-yslate-600 bg-linear-to-b from-yslate-50 to-yslate-200 p-6 rounded overflow-hidden">
   {#if index > 0}
-    <!-- 右上に浮かべる -->
-    <div class="absolute top-4 right-4 z-10 px-4 py-2 text-sm bg-white/70">{index}冊目</div>
+    <!-- 左上の角にぴったり浮かべる(背表紙の上に重なる) -->
+    <div class="absolute top-0 left-0 z-10 px-4 py-2 text-sm bg-yslate-600 text-white rounded-br">{index}冊目</div>
   {/if}
   <!-- 背表紙 | コンテンツ -->
   <div class="flex flex-1 gap-6">
     <!-- 背表紙：高さはコンテンツに合わせて伸び、カードの下端(padding を打ち消して枠線まで)で
          カード(overflow-hidden)に切り取られる。列では切り取らないので、左右に大きめの影が見える。
-         背表紙自体は絶対配置にして、列の高さに影響させない -->
+         背表紙自体は絶対配置にして、列の高さに影響させない。
+         左上に「n冊目」(高さ 36px)が出るときは、重ならないよう padding 24px + mt-8 32px = 56px まで下げる -->
     <div
       class="relative shrink-0 -mb-6 mx-2"
+      class:mt-8={index > 0}
       style:width="{spineWidth}px"
       aria-hidden="true"
     >
@@ -67,15 +73,14 @@
         class="absolute top-0 left-0 w-max shadow-[0_6px_28px_rgb(0_0_0/0.35)]"
         bind:clientWidth={spineWidth}
       >
-        <BookSpine isbn={book.isbn} scale={SPINE_SCALE} />
+        <BookSpine isbn={book.isbn} scale={spineScale} />
       </div>
     </div>
 
     <!-- 書誌情報を上端、リンクを下端に揃える -->
     <div class="min-w-0 flex-1 flex flex-col justify-between gap-6">
     <div>
-    <!-- 右上の「n冊目」と重ならないよう、タイトルの右側をあける -->
-    <h3 class="book-title flex items-center gap-2 text-xl font-bold" class:pr-20={index > 0}>
+    <h3 class="book-title flex items-center gap-2 text-xl font-bold">
     <span>
       {book.book?.title}{book.book?.subtitle
         ? `──${book.book?.subtitle}`
@@ -97,8 +102,9 @@
   <div class="pt-4 border-t border-yslate-300">
     <div class="flex flex-col gap-3">
       {#each links as { name, label, sites }}
-        <div class="flex items-center gap-2">
-          <div class="text-sm font-semibold text-yslate-800">
+        <div class="flex items-start gap-2">
+          <!-- ボタンと同じ py-1 + 枠線分をあけて、1 行目のボタンの文字と高さを揃える -->
+          <div class="shrink-0 whitespace-nowrap py-1 border-y border-transparent text-sm font-semibold text-yslate-800">
             {label}
           </div>
           <div class="flex flex-wrap gap-2">

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Forward, X as Close, Ellipsis } from "@lucide/svelte";
-  import { siX, siBluesky, siFacebook, siLine } from "simple-icons";
+  import { siX, siThreads, siBluesky, siFacebook, siLine } from "simple-icons";
+  import SpineShare from "./experimental/SpineShare.svelte"; // EXPERIMENT(spine-share)
 
   // url: 共有するページ(本棚ページ)の絶対 URL。OG 画像は共有先がそのページの meta から取る
   // text: 投稿文の初期値
@@ -13,19 +14,27 @@
     image = "",
     disabled = false,
     onopenchange = undefined,
+    spineIsbns = [], // EXPERIMENT(spine-share)
   }: {
     url: string;
     text?: string;
     image?: string;
     disabled?: boolean;
     onopenchange?: (open: boolean) => void;
+    spineIsbns?: string[]; // EXPERIMENT(spine-share)
   } = $props();
+
+  let isOpen = $state(false); // EXPERIMENT(spine-share)
+  // EXPERIMENT(spine-share): X の共有メニューが 5 枚以上の画像を受け付けないため、いったん非表示。
+  // X が対応したら true に戻す(5 枚以上を渡すと、共有先の一覧から X が消える。2026-11 時点)
+  const SHOW_SPINE_SHARE = false;
 
   const enc = encodeURIComponent;
 
   // 各 SNS の投稿画面へのリンク(外部スクリプトを読み込まない)。アイコンは simple-icons のロゴ
   let services = $derived([
     { name: "X", icon: siX, href: `https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}` },
+    { name: "Threads", icon: siThreads, href: `https://www.threads.com/intent/post?text=${enc(text)}&url=${enc(url)}` },
     { name: "Bluesky", icon: siBluesky, href: `https://bsky.app/intent/compose?text=${enc(text ? `${text} ${url}` : url)}` },
     { name: "Facebook", icon: siFacebook, href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
     { name: "LINE", icon: siLine, href: `https://social-plugins.line.me/lineit/share?url=${enc(url)}` },
@@ -37,6 +46,7 @@
     copied = false;
     prefetchImage();
     dialog.showModal();
+    isOpen = true; // EXPERIMENT(spine-share)
     onopenchange?.(true);
   }
 
@@ -124,7 +134,10 @@
   class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white text-yslate-800 shadow-2xl backdrop:bg-black/50"
   aria-labelledby="share-dialog-title"
   onclick={handleDialogClick}
-  onclose={() => onopenchange?.(false)}
+  onclose={() => {
+    isOpen = false; // EXPERIMENT(spine-share)
+    onopenchange?.(false);
+  }}
 >
   <div class="p-5">
     <div class="flex items-center justify-between mb-4">
@@ -160,6 +173,10 @@
           </a>
         </li>
       {/each}
+      <!-- EXPERIMENT(spine-share) -->
+      {#if SHOW_SPINE_SHARE}
+        <SpineShare isbns={spineIsbns} {text} {url} active={isOpen} class={focusRing} />
+      {/if}
       {#if canNativeShare}
         <li class="shrink-0">
           <button
