@@ -24,7 +24,7 @@
 <OgMeta url="https://opencover.jp/" />
 
 <div
-  class="relative overflow-hidden bg-no-repeat bg-cover h-[300px] md:h-[500px]"
+  class="group relative overflow-hidden bg-no-repeat bg-cover h-[300px] md:h-[500px]"
   style="
   background-image: url('/bookshelf-bg.jpg');
   background-repeat: repeat-y;
@@ -57,8 +57,9 @@
       </div>
     </div>
   </div>
+  <!-- 画像の説明は、ヒーローにマウスを乗せたときだけ表示する -->
   <div
-    class="absolute right-2 bottom-2 bg-black text-gray-200 opacity-70 text-xs px-2 py-1 rounded"
+    class="absolute right-2 bottom-2 bg-black text-gray-200 opacity-0 group-hover:opacity-70 transition-opacity text-xs px-2 py-1 rounded"
   >
     opencover背表紙で作成した本棚画像
   </div>
