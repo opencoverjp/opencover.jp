@@ -1,6 +1,6 @@
 <script>
   import OgMeta from '#lib/OgMeta.svelte';
-  import { ExternalLink, OctagonAlert, BookText, Palette, BookImage, Barcode } from "@lucide/svelte";
+  import { ExternalLink, BookText, Palette, BookImage, Barcode } from "@lucide/svelte";
   import BookIcon from "../../lib/BookIcon.svelte";
 </script>
 
@@ -59,6 +59,9 @@
       https://image.opencover.jp/v1/cover/spine/isbn/9784087213126.webp
       <ExternalLink size={16} class="inline-block" />
     </a>
+    <div class="text-sm md:text-base leading-[2] my-9 text-yslate-600">
+      ご利用の前に<a href="/terms" class="underline underline-offset-4 hover:text-amber-600">API利用規約</a>をお読みください。
+    </div>
   </section>
 
   <section>
@@ -109,39 +112,6 @@
     <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-[2] my-9">
       その他の書籍については、順次対応予定です。
       対応する書籍を増やすため、協力いただける方でスタイルを作成していく予定です。
-    </div>
-  </section>
-
-  <section>
-    <h3>
-    <img src="/favicon.svg" alt="Book" class="w-6 h-6" />
-    わかっている問題</h3>
-
-    <h4 class="flex items-center gap-2"><OctagonAlert size={24} class="inline-block" />背表紙画像が出ない／正しくないことがあります</h4>
-
-    <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-[2] my-9">
-      未対応の書籍のほうが多いため、表示されなかったり、レイアウトが崩れることがあります。
-      出版時期によって装丁がリニューアルされている場合は対応できていません。
-    </div>
-
-    <h4 class="flex items-center gap-2"><OctagonAlert size={24} class="inline-block" />レイアウトが崩れていることがあります</h4>
-
-    <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-[2] my-9">
-      対応している書籍であっても、タイトルや著者名が長いと切れていたり重なっていたりします。
-      この問題には対処する予定です。
-    </div>
-
-    <h4 class="flex items-center gap-2"><OctagonAlert size={24} class="inline-block" />背表紙の大きさがおかしいです</h4>
-
-    <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-[2] my-9">
-      はい、認識しています。この問題には対処する予定です。
-    </div>
-
-    <h4 class="flex items-center gap-2"><OctagonAlert size={24} class="inline-block" />表紙の画像がぼやけています</h4>
-
-    <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-[2] my-9">
-      表紙の画像は、Google Books APIと<a href="https://openbd.jp/" target="_blank" class="underline underline-offset-4 hover:text-amber-600">openBD</a>を使用しています。
-      これらの画像の解像度が低いためぼやけています。
     </div>
   </section>
 

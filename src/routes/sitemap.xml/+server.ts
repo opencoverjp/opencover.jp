@@ -7,7 +7,7 @@ const origin = 'https://opencover.jp';
 
 // 検索エンジンに載せたいページ。/goto/ はリダイレクト、/demo/demopanel は noindex なので載せない。
 // 本棚ページ(/shelf/isbn/[isbn])は ISBN の数だけあり列挙できないので、デモの本だけ載せる
-const paths = ['/', '/about', '/how-to-use', '/faq', ...demoIsbns.map((isbn) => `/shelf/isbn/${isbn}`)];
+const paths = ['/', '/about', '/how-to-use', '/faq', '/terms', ...demoIsbns.map((isbn) => `/shelf/isbn/${isbn}`)];
 
 export function GET() {
 	const urls = paths.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join('\n');
