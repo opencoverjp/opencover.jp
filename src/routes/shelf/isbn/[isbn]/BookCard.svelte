@@ -1,7 +1,7 @@
 <script lang="ts">
   import isbn3 from "isbn3";
   import { MediaQuery } from "svelte/reactivity";
-  import BookSpine from "$lib/BookSpine.svelte";
+  import BookSpine from "#lib/BookSpine.svelte";
 
   // 背表紙は Bookshelf(新書で高さ 400px)の 2 倍の大きさで表示し、カードの下端で切り取る。
   // モバイル(Tailwind の md 未満)ではその 75% にする

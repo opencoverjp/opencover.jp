@@ -1,5 +1,4 @@
 import isbn3 from 'isbn3';
-import { json } from '@sveltejs/kit';
 
 /** Minimal tab-separated-values parser (replaces d3.tsvParse for this one use). */
 function parseTsv(tsv: string): Record<string, string>[] {
@@ -15,20 +14,20 @@ export async function GET({ params }) {
   const isbn = params.isbn;
   const parsedIsbn = isbn3.parse(isbn);
   if (!parsedIsbn?.isValid) {
-    return json({ error: 'Invalid ISBN' }, { status: 400 });
+    return Response.json({ error: 'Invalid ISBN' }, { status: 400 });
   }
   const hyphenedISBN = parsedIsbn.isbn13h;
   // 978-4-12
   if (hyphenedISBN.substring(0, 5) !== '978-4') {
-    return json({ error: 'Not Found' }, { status: 404 });
+    return Response.json({ error: 'Not Found' }, { status: 404 });
   }
   const publisherCode = hyphenedISBN.split('-').at(2);
 
   const publisher = publishers.find(d => d.code === publisherCode);
   if (!publisher) {
-    return json({ error: 'Not Found' }, { status: 404 });
+    return Response.json({ error: 'Not Found' }, { status: 404 });
   }
-  return json(publisher, { status: 200 });
+  return Response.json(publisher, { status: 200 });
 }
 
 const publishersStr = `code	name	url

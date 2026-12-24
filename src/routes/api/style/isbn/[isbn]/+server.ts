@@ -1,11 +1,10 @@
-import { json } from '@sveltejs/kit';
 import isbn3 from 'isbn3';
-import { UPSTREAM } from '$lib/server/upstream';
+import { UPSTREAM } from '#lib/server/upstream.ts';
 
 export async function GET({ params }) {
   const parsed = isbn3.parse(params.isbn ?? '');
   if (!parsed?.isValid) {
-    return json({ success: false, error: 'Invalid ISBN' }, { status: 400 });
+    return Response.json({ success: false, error: 'Invalid ISBN' }, { status: 400 });
   }
   const isbn = parsed.isbn13 as string;
 
@@ -39,12 +38,12 @@ export async function GET({ params }) {
     }
     // スタイル(判型の高さなど)はめったに変わらないので、ブラウザに 1 日キャッシュさせる。
     // 失敗時のレスポンスにはキャッシュヘッダを付けない(次のアクセスで取り直す)
-    return json(result, {
+    return Response.json(result, {
       headers: { 'Cache-Control': 'public, max-age=86400' }
     });
   } catch (error) {
     console.error('Style lookup error:', error);
     const message = error instanceof Error ? error.message : String(error);
-    return json({ success: false, error: message }, { status: 500 });
+    return Response.json({ success: false, error: message }, { status: 500 });
   }
 }

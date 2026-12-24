@@ -1,5 +1,5 @@
 <script>
-  import OgMeta from '$lib/OgMeta.svelte';
+  import OgMeta from '#lib/OgMeta.svelte';
   import {Book} from '@lucide/svelte';
   import BookIcon from '../../lib/BookIcon.svelte';
 </script>

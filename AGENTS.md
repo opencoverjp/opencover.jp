@@ -11,13 +11,13 @@ OpenCover.jp is a SvelteKit web application deployed on Cloudflare Workers that 
 - **Development server**: `npm run dev` (runs on host with `host: true` in vite config)
 - **Build**: `npm run build` (builds for Cloudflare Workers)
 - **Preview**: `npm run preview`
-- **Deploy**: Uses wrangler for Cloudflare Workers deployment
+- **Deploy**: `npm run deploy` (`vite build && wrangler deploy`; the build writes the deploy config to `.wrangler/deploy/config.json`)
 
 ## Architecture
 
 ### Core Structure
-- **Framework**: SvelteKit 2.x with Svelte 5.x (using modern runes API)
-- **Deployment**: Cloudflare Workers via `@sveltejs/adapter-cloudflare`
+- **Framework**: SvelteKit 3.x with Svelte 5.x (using modern runes API)
+- **Deployment**: Cloudflare Workers via `@sveltejs/adapter-cloudflare` (9.x, reads `wrangler.jsonc`). Bindings come from `cloudflare:workers` (`env`, `waitUntil`), not `platform`; their types are declared in `src/cloudflare-workers.d.ts`
 - **Styling**: Tailwind CSS 4.x with PostCSS
 - **Package Manager**: pnpm with specific built dependencies config
 
@@ -48,10 +48,10 @@ than through the bindings.
   (this app no longer bundles satori/resvg/yoga locally)
 
 ### Security
-- Content Security Policy configured in `svelte.config.js` (`kit.csp`, hash mode)
+- Content Security Policy configured in the `sveltekit()` plugin options in `vite.config.js` (`csp`, hash mode). SvelteKit 3 no longer reads `svelte.config.js`
 - CORS headers for API endpoints centralized in `src/lib/server/cors.ts`
 - Upstream credentials (Rakuten / ValueCommerce) are read from environment
-  variables via `$env/dynamic/private`; see `.env.example`
+  variables via `$app/env/private` (declared in `src/env.ts`); see `.env.example`
   (copy it to `.env` for local development)
 
 ### Route Structure

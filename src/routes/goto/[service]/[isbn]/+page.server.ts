@@ -1,19 +1,28 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { env } from '$env/dynamic/private';
+
+import {
+  RAKUTEN_AFFILIATE_ID,
+  RAKUTEN_APPLICATION_ID,
+  RAKUTEN_ACCESS_KEY,
+  VALUECOMMERCE_SID,
+  VALUECOMMERCE_PID_KINOKUNIYA,
+  VALUECOMMERCE_PID_HONTO
+} from '$app/env/private';
+
 import isbn3 from 'isbn3';
 
 const AMAZON_TAG = 'opencover-22';
 
 /** 楽天ブックスのアフィリエイトURLを取得する。APIが失敗した場合は汎用のアフィリエイトリンクにフォールバックする。 */
 async function rakutenUrl(isbn13: string): Promise<string> {
-  const affiliateId = env.RAKUTEN_AFFILIATE_ID ?? '';
+  const affiliateId = RAKUTEN_AFFILIATE_ID ?? '';
   let item: { affiliateUrl?: string; itemUrl?: string } | undefined;
 
   try {
     const searchUrl = new URL('https://openapi.rakuten.co.jp/services/api/BooksBook/Search/20170404');
-    searchUrl.searchParams.append('applicationId', env.RAKUTEN_APPLICATION_ID ?? '');
-    searchUrl.searchParams.append('accessKey', env.RAKUTEN_ACCESS_KEY ?? '');
+    searchUrl.searchParams.append('applicationId', RAKUTEN_APPLICATION_ID ?? '');
+    searchUrl.searchParams.append('accessKey', RAKUTEN_ACCESS_KEY ?? '');
     searchUrl.searchParams.append('affiliateId', affiliateId);
     searchUrl.searchParams.append('isbn', isbn13);
     searchUrl.searchParams.append('hits', '1');
@@ -47,7 +56,7 @@ async function rakutenUrl(isbn13: string): Promise<string> {
 }
 
 function valueCommerceUrl(pid: string | undefined, targetUrl: string): string {
-  return `https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=${env.VALUECOMMERCE_SID ?? ''}&pid=${pid ?? ''}&vc_url=${encodeURIComponent(targetUrl)}`;
+  return `https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=${VALUECOMMERCE_SID ?? ''}&pid=${pid ?? ''}&vc_url=${encodeURIComponent(targetUrl)}`;
 }
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -74,16 +83,13 @@ export const load: PageServerLoad = async ({ params }) => {
         linkUrl = await rakutenUrl(isbn13);
         break;
       case 'kinokuniya':
-        linkUrl = valueCommerceUrl(
-          env.VALUECOMMERCE_PID_KINOKUNIYA,
-          `https://www.kinokuniya.co.jp/f/dsg-01-${isbn13}`
-        );
+        linkUrl = valueCommerceUrl(VALUECOMMERCE_PID_KINOKUNIYA, `https://www.kinokuniya.co.jp/f/dsg-01-${isbn13}`);
         break;
       case 'maruzenjunkudo':
         linkUrl = `https://www.maruzenjunkudo.co.jp/products/${isbn13}`;
         break;
       case 'honto':
-        linkUrl = valueCommerceUrl(env.VALUECOMMERCE_PID_HONTO, `https://honto.jp/isbn/${isbn13}`);
+        linkUrl = valueCommerceUrl(VALUECOMMERCE_PID_HONTO, `https://honto.jp/isbn/${isbn13}`);
         break;
       case 'openbs':
         linkUrl = `https://demo.openbs.jp/${isbn13}`;
@@ -108,5 +114,6 @@ export const load: PageServerLoad = async ({ params }) => {
     }
   }
 
-  redirect(302, linkUrl);
+  // 行き先はすべてこのファイルで組み立てた外部サービスの URL
+  redirect(302, linkUrl, { external: true });
 };

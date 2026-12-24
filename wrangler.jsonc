@@ -1,13 +1,9 @@
 {
   "name": "opencoverjp",
   "account_id": "0cfe62af35383525ab614371933f8e3e",
-  "main": "./.cloudflare/worker.js",
+  // main and assets.directory are set by @sveltejs/adapter-cloudflare (via the Cloudflare Vite plugin)
   "assets": {
-    "directory": ".svelte-kit/cloudflare",
     "binding": "ASSETS"
-  },
-  "build": {
-    "command": "npm run build"
   },
   "observability": {
     "enabled": true,

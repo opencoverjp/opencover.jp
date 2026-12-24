@@ -2,6 +2,7 @@
  * Shared OpenGraph image generation: delegates rendering to oc-image's
  * OgImages.shelf RPC (the OG service binding) and returns the JPEG (or a 500 on failure).
  */
+import { env, waitUntil } from 'cloudflare:workers';
 
 /** 生成した OG 画像をキャッシュする秒数(SNS のクローラが来るたびに作り直さない) */
 const OG_MAX_AGE = 60 * 60 * 24;
@@ -15,12 +16,11 @@ export interface OgOptions {
 }
 
 export async function fetchOgImage(
-	platform: App.Platform | undefined,
 	isbn: string | null,
 	options: OgOptions = {}
 ): Promise<Response> {
 	// oc-image は OG を公開の HTTP ルートでは描かない。binding が無い(vite dev)ときは作れない
-	const og = platform?.env?.OG;
+	const og = env.OG;
 	if (!og) return new Response('OG binding is not available', { status: 503 });
 	const response = await og.shelf(isbn ?? '', options);
 
@@ -45,10 +45,9 @@ export async function fetchOgImage(
  */
 export async function cachedOgImage(
 	request: Request,
-	platform: App.Platform | undefined,
 	generate: () => Promise<Response>
 ): Promise<Response> {
-	const cache = platform?.caches?.default;
+	const cache = globalThis.caches?.default;
 	if (!cache) return generate();
 
 	// 見た目を変えたら OG_CACHE_VERSION を上げる。キーが変わるので古い画像は使われなくなる
@@ -62,9 +61,7 @@ export async function cachedOgImage(
 
 	const response = await generate();
 	if (response.ok) {
-		const put = cache.put(key, response.clone());
-		if (platform?.context) platform.context.waitUntil(put);
-		else await put;
+		waitUntil(cache.put(key, response.clone()));
 	}
 	return response;
 }

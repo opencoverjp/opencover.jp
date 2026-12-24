@@ -1,5 +1,5 @@
 <script>
-  import OgMeta from '$lib/OgMeta.svelte';
+  import OgMeta from '#lib/OgMeta.svelte';
 </script>
 
 <div class="page bg-yslate-50 flex items-center justify-center !p-16">

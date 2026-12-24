@@ -1,5 +1,5 @@
 <script lang="ts">
-  import DemoPanel from "$lib/DemoPanel.svelte";
+  import DemoPanel from "#lib/DemoPanel.svelte";
 
   const isbns = [
     "9784087213126",

@@ -1,0 +1,12 @@
+import { defineEnvVars } from '@sveltejs/kit/env';
+
+// 実行時に読む秘密の値(.env / Cloudflare の Secrets)。未設定(undefined)も許す。使う側で `?? ''` などにする
+export const variables = defineEnvVars({
+	RAKUTEN_AFFILIATE_ID: { schema: (input) => input },
+	RAKUTEN_APPLICATION_ID: { schema: (input) => input },
+	RAKUTEN_ACCESS_KEY: { schema: (input) => input },
+	VALUECOMMERCE_SID: { schema: (input) => input },
+	VALUECOMMERCE_PID_KINOKUNIYA: { schema: (input) => input },
+	VALUECOMMERCE_PID_HONTO: { schema: (input) => input },
+	ADMIN_API_KEY: { schema: (input) => input }
+});

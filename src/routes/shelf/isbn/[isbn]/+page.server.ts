@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
-import { shelfColorFor } from '$lib/shelfColor';
-import { parseShelfIsbns } from '$lib/server/shelf';
+import { shelfColorFor } from '#lib/shelfColor.ts';
+import { parseShelfIsbns } from '#lib/server/shelf.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, params, url }) => {

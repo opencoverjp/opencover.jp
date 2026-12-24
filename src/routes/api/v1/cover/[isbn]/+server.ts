@@ -1,6 +1,5 @@
-import { json } from '@sveltejs/kit';
 import isbn3 from 'isbn3';
-import { env } from '$env/dynamic/private';
+import { ADMIN_API_KEY } from '$app/env/private';
 import type { RequestHandler } from './$types';
 
 /**
@@ -15,11 +14,11 @@ const OC_API = 'https://api.opencover.jp';
 export const GET: RequestHandler = async ({ params }) => {
   const parsed = isbn3.parse(params.isbn.replace(/\.json$/, ''));
   if (!parsed?.isValid || !parsed.isbn13) {
-    return json({ error: 'Invalid ISBN' }, { status: 400 });
+    return Response.json({ error: 'Invalid ISBN' }, { status: 400 });
   }
   const id = `isbn/${parsed.isbn13}`;
 
-  const apiKey = env.ADMIN_API_KEY;
+  const apiKey = ADMIN_API_KEY;
   if (apiKey) {
     try {
       const response = await fetch(`${OC_API}/v1/admin/cover/${id}`, {
@@ -43,10 +42,10 @@ export const GET: RequestHandler = async ({ params }) => {
   try {
     const response = await fetch(`${OC_API}/v1/cover/${id}`, { redirect: 'manual' });
     if (response.ok) return relay(await response.text(), 300);
-    return json({ error: 'Failed to fetch cover' }, { status: 502 });
+    return Response.json({ error: 'Failed to fetch cover' }, { status: 502 });
   } catch (e) {
     console.error('Error fetching public cover from oc-api:', e);
-    return json({ error: 'Failed to fetch cover' }, { status: 502 });
+    return Response.json({ error: 'Failed to fetch cover' }, { status: 502 });
   }
 };
 

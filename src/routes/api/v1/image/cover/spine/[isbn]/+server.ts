@@ -1,5 +1,5 @@
-import { UPSTREAM } from '$lib/server/upstream';
-import { corsHeaders, preflightResponse } from '$lib/server/cors';
+import { UPSTREAM } from '#lib/server/upstream.ts';
+import { corsHeaders, preflightResponse } from '#lib/server/cors.ts';
 
 // CORS preflight（GET ハンドラには OPTIONS リクエストは届かないので別途 export する）
 export function OPTIONS() {

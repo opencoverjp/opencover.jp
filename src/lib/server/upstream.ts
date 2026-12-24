@@ -1,3 +1,5 @@
+import { env } from 'cloudflare:workers';
+
 /**
  * Upstream service base URLs used by the API proxy endpoints.
  * Centralized here so the host names live in one place.
@@ -16,8 +18,8 @@ export const UPSTREAM = {
  * oc-image has no workers.dev URL. Without the binding (`vite dev`), it falls back
  * to the public domain, which serves the same routes.
  */
-export function imageFetch(platform: App.Platform | undefined, path: string, init?: RequestInit): Promise<Response> {
+export function imageFetch(path: string, init?: RequestInit): Promise<Response> {
 	const request = new Request(`${UPSTREAM.cdn}${path}`, init);
-	const image = platform?.env?.IMAGE;
+	const image = env.IMAGE;
 	return image ? image.fetch(request) : fetch(request);
 }

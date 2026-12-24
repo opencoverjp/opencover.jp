@@ -1,4 +1,4 @@
-import { demoIsbns } from '$lib/demoIsbns';
+import { demoIsbns } from '#lib/demoIsbns.ts';
 
 // ビルド時に静的ファイルとして書き出す(リクエストごとに Worker を動かさない)
 export const prerender = true;
