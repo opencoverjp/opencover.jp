@@ -47,7 +47,7 @@
     opencoverが生成しているカバー画像は、実物の書籍を参考にあくまで簡易的に再現したものです。
     実際の書籍カバーの著作権を侵害する意図はありません。
     opencoverでは生成画像にたよらず、本来の画像を配信することを目指しています。
-    ご協力いただける出版社の方は、ぜひお問い合わせください。
+    ご協力いただける出版社の方は、ぜひ<a href="/contact" class="underline underline-offset-4">お問い合わせ</a>ください。
   </div>
 </section>
 
@@ -68,7 +68,7 @@
     お問い合わせ</h3>
 
   <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-loose my-9">
-    opencoverへのお問い合わせは下記までお願いいたします。
+    opencoverへのお問い合わせは、<a href="/contact" class="underline underline-offset-4">お問い合わせフォーム</a>からお願いいたします。郵送の場合は下記までお送りください。
   </div>
   
   <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-[2] my-9">
@@ -76,10 +76,6 @@
     東京都日野市旭が丘6-6<br>
     東京都立大学システムデザイン学部インダストリアルアート学科<br>
     杉本達應研究室<br>
-  </div>
-  
-  <div class="font-mono text-sm my-9">
-    info <em>(at mark)</em> opencover.jp
   </div>
   
   <div class="text-yslate-500 text-sm my-9">

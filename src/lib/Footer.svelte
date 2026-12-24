@@ -4,6 +4,7 @@
 		<div class="text-sm text-yslate-400 mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
 			<span>Developed by opencover project.</span>
 			<a href="/terms" class="hover:text-yslate-700 underline underline-offset-4">API利用規約</a>
+			<a href="/contact" class="hover:text-yslate-700 underline underline-offset-4">お問い合わせ</a>
 		</div>
 	</div>
 </footer>

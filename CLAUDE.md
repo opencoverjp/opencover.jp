@@ -50,13 +50,16 @@ than through the bindings.
 ### Security
 - Content Security Policy configured in the `sveltekit()` plugin options in `vite.config.js` (`csp`, hash mode). SvelteKit 3 no longer reads `svelte.config.js`
 - CORS headers for API endpoints centralized in `src/lib/server/cors.ts`
+- Contact form spam protection: Cloudflare Turnstile (site key in `src/lib/turnstile.ts`, server check in `src/lib/server/turnstile.ts`; dev uses Cloudflare's test keys), a hidden honeypot field, and server-side validation. CSP allows `https://challenges.cloudflare.com` in `script-src`/`frame-src` for the widget
 - Upstream credentials (Rakuten / ValueCommerce) are read from environment
   variables via `$app/env/private` (declared in `src/env.ts`); see `.env.example`
-  (copy it to `.env` for local development)
+  (copy it to `.env` for local development). The contact form also reads
+  `TURNSTILE_SECRET_KEY` and `CONTACT_TO_ADDRESS`
 
 ### Route Structure
 - `/shelf/isbn/[isbn]`: Book shelf view
 - `/goto/[service]/[isbn]`: External service redirects
+- `/contact`: Contact form (SvelteKit form action in `+page.server.ts`). Mails go to `CONTACT_TO_ADDRESS` (a verified Email Routing destination) via the `EMAIL` `send_email` binding, with Reply-To set to the sender. No auto-reply is sent
 
 ## Development Notes
 

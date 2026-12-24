@@ -19,6 +19,12 @@
       "custom_domain": true
     }
   ],
+  // お問い合わせフォーム(src/routes/contact)。宛先は Secret の CONTACT_TO_ADDRESS
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
   "services": [
     {
       "binding": "BIB",

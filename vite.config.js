@@ -23,7 +23,9 @@ export default defineConfig({
 						'sha256-o7BOxdVV6xcmDScAB6rKnsnCJaYf+08VYM44zH8a3IA=',
 						'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=',
 						'https://www.googletagmanager.com',
-						'https://static.cloudflareinsights.com'
+						'https://static.cloudflareinsights.com',
+						// お問い合わせフォームの Turnstile
+						'https://challenges.cloudflare.com'
 					],
 					'script-src-attr': [
 						'unsafe-hashes',
@@ -53,7 +55,7 @@ export default defineConfig({
 						'https://*.analytics.google.com',
 						'https://*.googletagmanager.com'
 					],
-					'frame-src': ['self', 'https://www.googletagmanager.com'],
+					'frame-src': ['self', 'https://www.googletagmanager.com', 'https://challenges.cloudflare.com'],
 					'object-src': ['none']
 				}
 			}

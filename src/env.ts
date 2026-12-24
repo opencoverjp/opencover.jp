@@ -8,5 +8,8 @@ export const variables = defineEnvVars({
 	VALUECOMMERCE_SID: { schema: (input) => input },
 	VALUECOMMERCE_PID_KINOKUNIYA: { schema: (input) => input },
 	VALUECOMMERCE_PID_HONTO: { schema: (input) => input },
-	ADMIN_API_KEY: { schema: (input) => input }
+	ADMIN_API_KEY: { schema: (input) => input },
+	// お問い合わせフォーム(src/routes/contact)
+	TURNSTILE_SECRET_KEY: { schema: (input) => input },
+	CONTACT_TO_ADDRESS: { schema: (input) => input }
 });
