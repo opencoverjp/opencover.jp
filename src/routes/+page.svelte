@@ -6,14 +6,7 @@
   import honbacoLibraryImg from "../lib/assets/honbaco-library.png";
   import honbacoImg from "../lib/assets/honbaco.png";
   import opencover3dViewerImg from "../lib/assets/3dviewer.png";
-
-  // 「試してみる」のデモで最初に並べる本
-  const demoIsbns = [
-    "9784087213126",
-    "9784480076403",
-    "9784004320340",
-    "9784121028440",
-  ];
+  import { demoIsbns } from "../lib/demoIsbns";
 </script>
 
 <svelte:head>

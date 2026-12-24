@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /goto/
+
+Sitemap: https://opencover.jp/sitemap.xml
