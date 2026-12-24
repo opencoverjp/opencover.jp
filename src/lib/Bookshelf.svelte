@@ -2,7 +2,7 @@
   import { untrack } from "svelte";
   import { Spring } from "svelte/motion";
   import isbn3 from "isbn3";
-  import { CircleAlert } from "@lucide/svelte";
+  import { CircleAlert, ChevronRight } from "@lucide/svelte";
   import Book from "./Book.svelte";
 
   // showCredits: 表紙の出典を各本の下に表示するか。false のときは credits(bindable)で親に渡す
@@ -11,7 +11,7 @@
     books: incomingBooks = [],
     bgColor = '#cccccc',
     link = '',
-    linkLabel = '本棚ページへ',
+    linkLabel = '本棚ページ',
     // 本が 1 冊もないときに表示するメッセージ
     emptyMessage = '本がありません',
     showCredits = true,
@@ -163,9 +163,10 @@
     ></a>
     <!-- 背景(リンク)にホバー・フォーカスしている間だけ、右下にリンク先を表示する(本の上では出さない) -->
     <div
-      class="absolute bottom-3 right-3 z-30 px-3 py-1.5 rounded bg-white shadow-md text-sm text-yslate-800 pointer-events-none opacity-0 transition-opacity peer-hover:opacity-100 peer-focus-visible:opacity-100"
+      class="absolute bottom-3 right-3 z-30 flex items-center gap-1 pl-2 pr-3 py-1.5 rounded bg-white shadow-md text-sm text-yslate-800 pointer-events-none opacity-0 transition-opacity peer-hover:opacity-100 peer-focus-visible:opacity-100"
       aria-hidden="true"
     >
+      <ChevronRight class="size-4 shrink-0" />
       {linkLabel}
     </div>
   {/if}

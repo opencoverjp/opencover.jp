@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Forward, X as Close, Ellipsis } from "@lucide/svelte";
+  import { Send, X as Close, Ellipsis } from "@lucide/svelte";
   import { siX, siThreads, siBluesky, siFacebook, siLine } from "simple-icons";
   import SpineShare from "./experimental/SpineShare.svelte"; // EXPERIMENT(spine-share)
 
@@ -126,7 +126,7 @@
   aria-label="共有"
   title="共有"
 >
-  <Forward class="size-5" />
+  <Send class="size-5" />
 </button>
 
 <dialog
