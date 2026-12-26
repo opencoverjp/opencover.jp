@@ -48,7 +48,7 @@
 	url="https://opencover.jp/series"
 />
 
-<div class="w-full py-4">
+<div class="w-full py-4 md:px-4">
 	<Breadcrumb
 		items={[
 			{ label: 'ホーム', href: '/' },
