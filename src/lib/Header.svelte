@@ -37,6 +37,7 @@
 
       <nav id="site-nav" class={`${isOpen ? 'block' : 'hidden'} md:block`}>
         <ul class="text-sm flex flex-col absolute top-full right-0 bg-yslate-50 rounded p-4 w-48 shadow-lg z-50 md:static md:flex-row md:items-center md:space-x-4 md:bg-transparent md:p-0 md:w-auto md:shadow-none">
+          <li><a href="/series" class="rounded hover:bg-yslate-100 block p-2" onclick={closeMenu}>対応シリーズ</a></li>
           <li><a href="/how-to-use" class="rounded hover:bg-yslate-100 block p-2" onclick={closeMenu}>使いかた</a></li>
           <li><a href="/faq" class="rounded hover:bg-yslate-100 block p-2" onclick={closeMenu}>よくある質問</a></li>
           <li><a href="/about" class="rounded hover:bg-yslate-100 block p-2" onclick={closeMenu}>opencover</a></li>

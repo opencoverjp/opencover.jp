@@ -1,11 +1,18 @@
 <script lang="ts">
   import "../app.css";
-	import { navigating } from '$app/state';
+	import { navigating, page } from '$app/state';
+	import { setCoverApiBase } from '@opencoverjp/honbaco-ui';
 	import Header from "../lib/Header.svelte";
 	import Footer from "../lib/Footer.svelte";
 	import type { LayoutProps } from './$types';
 
-	let { data, children }: LayoutProps = $props();
+	let { children }: LayoutProps = $props();
+
+	// 書架の「本の詳細」の表紙に、外部書影も使う(src/lib/server/coverInfo.ts)
+	setCoverApiBase('/api/cover-info');
+
+	// 書架ページに埋め込むビューア。サイトの枠も計測も付けない(計測は親ページがする)
+	const isShelfViewer = $derived(/^\/series\/[^/]+\/iframe$/.test(page.url.pathname));
 </script>
 
 <svelte:head>
@@ -13,14 +20,19 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="manifest" href="/site.webmanifest">
+	{#if !isShelfViewer}
 	{@html `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-MPGLQ8VW');</script>`}
   {@html `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "93b323d9ed184579948095473421a257"}'></script>`}
+	{/if}
 </svelte:head>
 
+{#if isShelfViewer}
+	{@render children()}
+{:else}
 {#if navigating.to}
   <div class="loading-indicator">
     <div class="spinner"></div>
@@ -44,6 +56,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 	<Footer />
 
 </div>
+{/if}
 
 <style>
   :global(:root) {

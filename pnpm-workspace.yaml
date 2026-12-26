@@ -11,3 +11,6 @@ allowBuilds:
   esbuild: true
   sharp: false
   workerd: true
+
+minimumReleaseAgeExclude:
+  - '@opencoverjp/honbaco-ui'
