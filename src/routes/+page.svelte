@@ -157,7 +157,7 @@
       <span class="text-xs text-gray-500">{AD_NOTICE}</span>
     </div>
     <!-- 商品は src/lib/shopItems.json で管理する。画像は static/shop に置く -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 sm:gap-x-8 gap-y-6 mt-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 lg:gap-x-8 gap-y-6 mt-6">
       {#each shopItems as { asin, name, image } (asin)}
         <a href="/goto/amazon/{asin}" target="_blank" rel="sponsored noopener" class="group">
           <img
@@ -166,7 +166,7 @@
             loading="lazy"
             class="w-full aspect-square object-contain bg-white border border-yslate-300 rounded-sm group-hover:opacity-90 group-hover:outline-2 group-hover:-outline-offset-2 group-hover:outline-orange-400"
           />
-          <h4 class="text-sm sm:text-lg font-bold mt-3">{name}</h4>
+          <h4 class="text-sm lg:text-base font-bold mt-3">{name}</h4>
           <div class="text-xs sm:text-sm text-gray-500 mt-1">Amazonで見る</div>
         </a>
       {/each}
