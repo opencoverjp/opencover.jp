@@ -58,8 +58,7 @@
          背表紙自体は絶対配置にして、列の高さに影響させない。
          左上に「n冊目」(高さ 36px)が出るときは、重ならないよう padding 24px + mt-8 32px = 56px まで下げる -->
     <div
-      class="relative shrink-0 -mb-6 mx-2"
-      class:mt-8={index > 0}
+      class={["relative shrink-0 -mb-6 mx-2", { "mt-8": index > 0 }]}
       style:width="{spineWidth}px"
       aria-hidden="true"
     >

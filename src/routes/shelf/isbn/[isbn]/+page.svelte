@@ -140,8 +140,10 @@
     >
       {#each books as book, i (book.isbn)}
         <div
-          class="relative shrink-0 snap-start transition-opacity duration-300"
-          class:opacity-40={i !== current}
+          class={[
+            "relative shrink-0 snap-start transition-opacity duration-300",
+            { "opacity-40": i !== current },
+          ]}
           style:width={cardWidth ? `${cardWidth}px` : "100%"}
         >
           <BookCard {book} index={i + 1} />
