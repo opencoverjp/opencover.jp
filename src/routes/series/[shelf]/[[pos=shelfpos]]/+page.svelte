@@ -56,7 +56,7 @@
 	url="https://opencover.jp{path}"
 />
 
-<div class="mt-4 mb-8">
+<div class="mt-4 mb-8 md:px-4">
 	<ShelfEmbed
 		basePath={path}
 		{shelf}
