@@ -3,6 +3,10 @@ declare global {
   interface CacheStorage {
     readonly default?: Cache;
   }
+  interface Window {
+    /** Google タグマネージャーへ渡すイベント */
+    dataLayer?: Record<string, unknown>[];
+  }
 }
 
 export {};
