@@ -95,11 +95,11 @@
 	</div>
 
 	<!-- 測る前（サーバー描画〜ハイドレーション）は全カードを出して2行ぶんの高さで切る。
-	     カードの高さ = 2.75rem + 2.75rem + 枠 2px、2行 + 縦の gap 1.5rem。 -->
+	     カードの高さ = 5.5rem + 2.5rem + 枠 2px、2行 + 縦の gap 1.5rem。 -->
 	<div
 		bind:this={container}
 		class="flex flex-wrap gap-x-4 gap-y-6 {shown === null
-			? 'max-h-[calc(12.5rem+4px)] overflow-hidden'
+			? 'max-h-[calc(17.5rem+4px)] overflow-hidden'
 			: ''}"
 		style:width={peekWidth === null ? undefined : `${peekWidth}px`}
 	>
