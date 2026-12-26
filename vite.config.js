@@ -22,6 +22,9 @@ export default defineConfig({
 						'unsafe-hashes',
 						'sha256-o7BOxdVV6xcmDScAB6rKnsnCJaYf+08VYM44zH8a3IA=',
 						'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=',
+						// 書架ページ(honbaco-ui の ShelfEmbed)が枠の高さを決めるインライン script。
+						// honbaco-ui を上げて CSP 違反が出たら、コンソールに出るハッシュに替える
+						'sha256-nU8aQu8V8BZ29AwOZL43S8Huqx7NfP8MMyQigIWbKQM=',
 						'https://www.googletagmanager.com',
 						'https://static.cloudflareinsights.com',
 						// お問い合わせフォームの Turnstile

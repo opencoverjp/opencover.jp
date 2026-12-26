@@ -35,7 +35,7 @@
     <details>
       <summary>どの書籍に対応していますか？</summary>
       <p>
-        主要な新書と一部の文庫に対応しています。文庫はノンフィクションのレーベルが中心です。
+        主要な新書や文庫などに対応しています。シリーズの一覧は<a href="/series">対応シリーズ</a>をご覧ください。
         その他の書籍にも順次対応していきます。詳しくは<a href="/how-to-use">使いかた</a>をご覧ください。
       </p>
     </details>
@@ -57,7 +57,7 @@
     <details>
       <summary>ISBNを入力するのが面倒です。キーワード検索できませんか？</summary>
       <p>
-        opencoverには本を検索する機能がありません。
+        opencoverにはすべての本を検索する機能はありませんが、<a href="/series">対応シリーズ</a>の本棚では、シリーズ内の本をキーワードで検索できます。
         キーワードで本を検索できるサービス「<a href="https://honbaco.com/" target="_blank" rel="noopener">honbaco</a>」を公開予定です。
       </p>
     </details>

@@ -2,6 +2,7 @@
   import isbn3 from "isbn3";
   import { MediaQuery } from "svelte/reactivity";
   import BookSpine from "#lib/BookSpine.svelte";
+  import { AD_NOTICE, shopLinks } from "#lib/shopLinks.ts";
 
   // 背表紙は Bookshelf(新書で高さ 400px)の 2 倍の大きさで表示し、カードの下端で切り取る。
   // モバイル(Tailwind の md 未満)ではその 75% にする
@@ -11,18 +12,11 @@
   // 背表紙の列の幅(背表紙の実際の幅に合わせる。読み込み前は新書の幅相当)
   let spineWidth = $state(76);
 
-  const links = [
+  const links: { name: string; label: string; sites: { name: string; label: string; affiliate?: boolean }[] }[] = [
     {
       name: "buy",
       label: "買う",
-      sites: [
-        { name: "amazon", label: "Amazon" },
-        { name: "rakuten", label: "楽天ブックス" },
-        { name: "kinokuniya", label: "紀伊国屋書店" },
-        { name: "maruzenjunkudo", label: "丸善ジュンク堂"},
-        // { name: "honto", label: "honto" },
-        { name: "openbs", label: "近くの書店在庫" }
-      ],
+      sites: shopLinks,
     },
     {
       name: "search",
@@ -108,14 +102,18 @@
             {label}
           </div>
           <div class="flex flex-wrap gap-2">
-            {#each sites as { name, label }}
+            {#each sites as { name, label, affiliate }}
               <a
                 href={`/goto/${name}/${book.book?.isbn}`}
                 target="_blank"
+                rel={affiliate ? "sponsored noopener" : "noopener"}
                 class="px-2 py-1 text-xs md:text-sm border border-gray-300 rounded bg-white/70 hover:bg-white"
                 >{label}</a
               >
             {/each}
+            {#if sites.some((site) => site.affiliate)}
+              <span class="py-1 text-xs text-gray-500">{AD_NOTICE}</span>
+            {/if}
           </div>
         </div>
       {/each}

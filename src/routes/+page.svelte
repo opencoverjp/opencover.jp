@@ -7,6 +7,9 @@
   import honbacoImg from "../lib/assets/honbaco.png";
   import opencover3dViewerImg from "../lib/assets/3dviewer.png";
   import { demoIsbns } from "../lib/demoIsbns";
+  import SeriesPreview from "../lib/series/SeriesPreview.svelte";
+
+  let { data } = $props();
 </script>
 
 <svelte:head>
@@ -80,6 +83,17 @@
   <h3 class="text-2xl font-bold mt-8 mb-4 tracking-widest">試してみる</h3>
 
   <DemoPanel isbns={demoIsbns} />
+
+  {#if data.series.length > 0}
+    <h3 class="text-2xl font-bold mt-8 mb-4 tracking-widest">対応シリーズ</h3>
+
+    <div class="mb-6">
+      背表紙画像に対応している文庫・新書などのシリーズです。シリーズごとの本棚を眺められます。
+    </div>
+    <div class="overflow-x-auto overscroll-x-contain rounded-sm bg-yslate-100 p-4 inset-shadow-sm sm:overflow-visible sm:p-6">
+      <SeriesPreview series={data.series} peekOnMobile />
+    </div>
+  {/if}
 
   <h3 class="text-2xl font-bold mt-8 mb-4 tracking-widest">活用例</h3>
 

@@ -106,8 +106,8 @@
     対応している書籍</h3>
 
     <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-[2] my-9">
-      <strong>主要な新書と一部の文庫のみ</strong>対応しています。
-      文庫はノンフィクションのレーベルが中心です。
+      <strong>主要な新書や文庫など</strong>に対応しています。
+      シリーズの一覧は<a href="/series" class="underline underline-offset-4 hover:no-underline">対応シリーズ</a>をご覧ください。
     </div>
     <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-[2] my-9">
       その他の書籍については、順次対応予定です。

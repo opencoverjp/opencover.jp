@@ -9,6 +9,8 @@ export const UPSTREAM = {
 	bib: 'https://oc-bib.sugi2000.workers.dev',
 	/** Book styling (oc-style) */
 	style: 'https://oc-style.sugi2000.workers.dev',
+	/** Series shelves shown at /series (oc-lib) */
+	lib: 'https://oc-lib.sugi2000.workers.dev',
 	/** Public image CDN */
 	cdn: 'https://image.opencover.jp'
 } as const;

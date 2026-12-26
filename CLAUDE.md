@@ -50,6 +50,7 @@ than through the bindings.
 ### Security
 - Content Security Policy configured in the `sveltekit()` plugin options in `vite.config.js` (`csp`, hash mode). SvelteKit 3 no longer reads `svelte.config.js`
 - CORS headers for API endpoints centralized in `src/lib/server/cors.ts`
+- `script-src` has the hash of an inline script in honbaco-ui's `ShelfEmbed`. If a honbaco-ui upgrade changes it, the console reports a CSP violation with the new hash
 - Contact form spam protection: Cloudflare Turnstile (site key in `src/lib/turnstile.ts`, server check in `src/lib/server/turnstile.ts`; dev uses Cloudflare's test keys), a hidden honeypot field, and server-side validation. CSP allows `https://challenges.cloudflare.com` in `script-src`/`frame-src` for the widget
 - Upstream credentials (Rakuten / ValueCommerce) are read from environment
   variables via `$app/env/private` (declared in `src/env.ts`); see `.env.example`
@@ -59,6 +60,9 @@ than through the bindings.
 ### Route Structure
 - `/shelf/isbn/[isbn]`: Book shelf view
 - `/goto/[service]/[isbn]`: External service redirects
+- `/series`, `/series/[shelf]/[[pos]]`: 対応シリーズ and their bookshelves, moved from lib.honbaco.com's 目録書架 (which redirects here). Data is oc-lib's `*-catalog-library` libraries (`src/lib/server/series.ts`, list cached 5 min at the edge); shelf names must be unique across them, since the URL has no library name. `unlisted` shelves open by URL but aren't listed (except in dev)
+- `/series/[shelf]/iframe`: The viewer embedded by that page; `src/hooks.server.ts` redirects direct visits and sets `frame-ancestors`. No header/footer/GTM
+- `/api/series/[lib]/[shelf]` (+ `/sizes`, `/pagination`), `/api/cover-info/isbn/[isbn]`: Internal to those pages, not public API
 - `/contact`: Contact form (SvelteKit form action in `+page.server.ts`). Mails go to `CONTACT_TO_ADDRESS` (a verified Email Routing destination) via the `EMAIL` `send_email` binding, with Reply-To set to the sender. No auto-reply is sent
 
 ## Development Notes
@@ -69,6 +73,8 @@ than through the bindings.
 - Host binding enabled for network access during development
 
 ### Key Dependencies
+- `@opencoverjp/honbaco-ui` (private, GitHub Packages; needs a token with `read:packages`, see README.md). The shelf page and viewer (`/shelf` export) are shared with lib.honbaco.com, so fix them there
+- Shop links and which of them are affiliate links: `src/lib/shopLinks.ts`. Pages showing them must show `AD_NOTICE`
 - ISBN handling via `isbn3`
 - Lucide icons via `@lucide/svelte`
 - Tailwind CSS 4.x (via `@tailwindcss/vite`)
