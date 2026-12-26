@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+	import { afterNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import { setCoverApiBase } from '@opencoverjp/honbaco-ui';
 	import Header from "../lib/Header.svelte";
@@ -13,6 +14,23 @@
 
 	// 書架ページに埋め込むビューア。サイトの枠も計測も付けない(計測は親ページがする)
 	const isShelfViewer = $derived(/^\/series\/[^/]+\/iframe$/.test(page.url.pathname));
+
+	// サイト内での移動を GTM に伝える(GTM 側はカスタムイベント page_view で受ける)。
+	// 最初の表示は GTM が自分で数えるので送らない。検索欄の入力や棚の移動は shallow な goto で、
+	// page.url が変わらないので数えない。(引数の shallow では判定しない: そうした履歴へ
+	// 別のページから「戻る」ときも true になる)
+	let lastPathname: string | undefined;
+	afterNavigate(({ to, type }) => {
+		const moved = page.url.pathname !== lastPathname;
+		lastPathname = page.url.pathname;
+		if (type === 'enter' || !moved || !to || isShelfViewer) return;
+		window.dataLayer = window.dataLayer ?? [];
+		window.dataLayer.push({
+			event: 'page_view',
+			page_path: to.url.pathname + to.url.search,
+			page_title: document.title
+		});
+	});
 </script>
 
 <svelte:head>
@@ -21,11 +39,11 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="manifest" href="/site.webmanifest">
 	{#if !isShelfViewer}
-	{@html `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-MPGLQ8VW');</script>`}
+	<!-- Google タグ。/7cye/ は Cloudflare の Google tag gateway の計測パスで、GTM-MPGLQ8VW を返す
+	     (開発サーバーには無い)。gateway を無効にしたりパスを変えたりすると計測が止まるので、
+	     ここも直すこと。この script を変えたら vite.config.js の CSP のハッシュも替える。
+	     gateway が自動で差し込む script は CSP で止まる(コンソールにエラーが2件出る)。 -->
+	{@html `<script>(function(w,d,s,l){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='/7cye/';f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer');</script>`}
   {@html `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "93b323d9ed184579948095473421a257"}'></script>`}
 	{/if}
 </svelte:head>
