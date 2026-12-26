@@ -12,6 +12,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import OgMeta from '#lib/OgMeta.svelte';
+	import LoadingMark from '#lib/series/LoadingMark.svelte';
 	import { seriesPath } from '#lib/series/series.ts';
 
 	let { data } = $props();
@@ -96,6 +97,9 @@
 					<span class="hidden sm:inline">使い方</span>
 				</button>
 			</div>
+		{/snippet}
+		{#snippet loadingMark()}
+			<LoadingMark />
 		{/snippet}
 	</ShelfEmbed>
 </div>
