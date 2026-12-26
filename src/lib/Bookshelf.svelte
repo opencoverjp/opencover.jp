@@ -210,10 +210,11 @@
   <!-- 本の並び(とメッセージ)。切り替え時にここだけをフェードする(棚と背景はそのまま)。
        背景のリンクを覆うので pointer-events-none にし、本の並びだけ pointer-events-auto でクリックを受ける -->
   <div
-    class="relative pointer-events-none flex-1 min-w-0 self-stretch flex justify-center transition-opacity ease-in-out"
-    class:items-end={validIsbn && books.length > 0}
-    class:items-center={!validIsbn || books.length === 0}
-    class:opacity-0={fading}
+    class={[
+      "relative pointer-events-none flex-1 min-w-0 self-stretch flex justify-center transition-opacity ease-in-out",
+      validIsbn && books.length > 0 ? "items-end" : "items-center",
+      { "opacity-0": fading },
+    ]}
     style:transition-duration="{FADE_MS}ms"
   >
   {#if !validIsbn}

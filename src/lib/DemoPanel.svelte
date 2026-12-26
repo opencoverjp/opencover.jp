@@ -307,11 +307,13 @@
       <div class="flex flex-col gap-4 flex-1 lg:flex-none">
         <ul bind:this={listEl} class="font-mono flex flex-col gap-2">
           {#each rows as item, i}
-            {@const current = rowActive[i]}
+            {const current = $derived(rowActive[i])}
             <li
               data-row
-              class="relative flex w-fit rounded-2xl bg-yslate-100 overflow-hidden"
-              class:dragging={dragIndex === i}
+              class={[
+                "relative flex w-fit rounded-2xl bg-yslate-100 overflow-hidden",
+                { dragging: dragIndex === i },
+              ]}
               style:transform={dragIndex === i ? `translateY(${dragOffset}px)` : undefined}
             >
               <button
@@ -337,8 +339,10 @@
               <input
                 bind:value={rows[i]}
                 oninput={() => handleRowInput(i)}
-                class="h-11 sm:h-16 w-[calc(13ch+0.7em+1rem+2px)] sm:w-[calc(13ch+0.7em+2rem+2px)] px-2 sm:px-4 bg-transparent text-base sm:text-2xl font-mono tracking-wider rounded-lg focus:outline-2 focus:-outline-offset-2 focus:outline-yslate-400"
-                class:font-semibold={current}
+                class={[
+                  "h-11 sm:h-16 w-[calc(13ch+0.7em+1rem+2px)] sm:w-[calc(13ch+0.7em+2rem+2px)] px-2 sm:px-4 bg-transparent text-base sm:text-2xl font-mono tracking-wider rounded-lg focus:outline-2 focus:-outline-offset-2 focus:outline-yslate-400",
+                  { "font-semibold": current },
+                ]}
                 placeholder="ISBNを入力"
                 aria-label={`${i + 1} 行目の ISBN`}
               />
