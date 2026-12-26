@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+  import { ChevronRight } from "@lucide/svelte";
   import DemoPanel from "../lib/DemoPanel.svelte";
   import { spineSrc } from "../lib/cover";
   import OgMeta from "../lib/OgMeta.svelte";
@@ -85,7 +86,16 @@
   <DemoPanel isbns={demoIsbns} />
 
   {#if data.series.length > 0}
-    <h3 class="text-2xl font-bold mt-8 mb-4 tracking-widest">対応シリーズ</h3>
+    <!-- 見出しそのものを一覧へのリンクにする。-ml-2 + px-2 で、ホバー背景を付けても文字の左端は揃えたまま。 -->
+    <h3 class="flex items-center text-2xl font-bold mt-8 mb-4 tracking-widest">
+      <a
+        href="/series"
+        class="-ml-2 inline-flex items-center gap-1 rounded px-2 py-1 transition-colors hover:bg-yslate-100"
+      >
+        対応シリーズ
+        <ChevronRight class="h-6 w-6 text-gray-400" strokeWidth={3} aria-hidden="true" />
+      </a>
+    </h3>
 
     <div class="mb-6">
       背表紙画像に対応している文庫・新書などのシリーズです。シリーズごとの本棚を眺められます。
