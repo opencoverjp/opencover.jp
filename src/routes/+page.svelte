@@ -9,6 +9,8 @@
   import opencover3dViewerImg from "../lib/assets/3dviewer.png";
   import { demoIsbns } from "../lib/demoIsbns";
   import SeriesPreview from "../lib/series/SeriesPreview.svelte";
+  import shopItems from "../lib/shopItems.json";
+  import { AD_NOTICE } from "../lib/shopLinks";
 
   let { data } = $props();
 </script>
@@ -146,4 +148,28 @@
       </div>
     </div>
   </div>
+
+  {#if shopItems.length > 0}
+    <h3 class="text-2xl font-bold mt-8 mb-4 tracking-widest">ショップ</h3>
+
+    <div>
+      読書や本の整理に役立つアイテムを紹介します。
+      <span class="text-xs text-gray-500">{AD_NOTICE}</span>
+    </div>
+    <!-- 商品は src/lib/shopItems.json で管理する。画像は static/shop に置く -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 sm:gap-x-8 gap-y-6 mt-6">
+      {#each shopItems as { asin, name, image } (asin)}
+        <a href="/goto/amazon/{asin}" target="_blank" rel="sponsored noopener" class="group">
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            class="w-full aspect-square object-contain bg-white border border-yslate-300 rounded-sm group-hover:opacity-90 group-hover:outline-2 group-hover:-outline-offset-2 group-hover:outline-orange-400"
+          />
+          <h4 class="text-sm sm:text-lg font-bold mt-3">{name}</h4>
+          <div class="text-xs sm:text-sm text-gray-500 mt-1">Amazonで見る</div>
+        </a>
+      {/each}
+    </div>
+  {/if}
 </div>

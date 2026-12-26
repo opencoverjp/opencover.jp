@@ -14,6 +14,9 @@ import isbn3 from 'isbn3';
 
 const AMAZON_TAG = 'opencover-22';
 
+/** 本以外の商品の ASIN(src/lib/shopItems.json の商品など)。本の ASIN は ISBN-10 なので ISBN として扱う。 */
+const ASIN_PATTERN = /^B0[0-9A-Z]{8}$/;
+
 /** 楽天ブックスのアフィリエイトURLを取得する。APIが失敗した場合は汎用のアフィリエイトリンクにフォールバックする。 */
 async function rakutenUrl(isbn13: string): Promise<string> {
   const affiliateId = RAKUTEN_AFFILIATE_ID ?? '';
@@ -62,6 +65,10 @@ function valueCommerceUrl(pid: string | undefined, targetUrl: string): string {
 export const load: PageServerLoad = async ({ params }) => {
   if (!params.isbn) {
     error(404, 'Not found');
+  }
+
+  if (params.service === 'amazon' && ASIN_PATTERN.test(params.isbn)) {
+    redirect(302, `https://www.amazon.co.jp/dp/${params.isbn}?tag=${AMAZON_TAG}`, { external: true });
   }
 
   const parsedIsbn = isbn3.parse(params.isbn.split(',').at(0) ?? '');
