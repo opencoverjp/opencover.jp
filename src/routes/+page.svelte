@@ -2,6 +2,7 @@
   import "../app.css";
   import { ChevronRight } from "@lucide/svelte";
   import DemoPanel from "../lib/DemoPanel.svelte";
+  import FlipNumber from "../lib/FlipNumber.svelte";
   import { spineSrc } from "../lib/cover";
   import OgMeta from "../lib/OgMeta.svelte";
   import honbacoLibraryImg from "../lib/assets/honbaco-library.png";
@@ -9,6 +10,7 @@
   import opencover3dViewerImg from "../lib/assets/3dviewer.png";
   import { demoIsbns } from "../lib/demoIsbns";
   import SeriesPreview from "../lib/series/SeriesPreview.svelte";
+  import { approxBookCount } from "../lib/series/series";
   import shopItems from "../lib/shopItems.json";
   import { AD_NOTICE } from "../lib/shopLinks";
 
@@ -74,14 +76,22 @@
     opencoverは、本のカバー画像を生成し配信するウェブAPIです。
     非営利のプロジェクトです。どなたでもご自由にお使いいただけます。
     ISBNを指定したURLを呼び出すことで、かんたんに背表紙画像を取得できます。
-    対応している書籍は、新書や文庫を中心に約100,000冊です。
     <a
       href="how-to-use"
       class="p-2 px-4 text-sm border border-yslate-300 rounded-full hover:bg-yslate-100"
     >
-      もっとくわしく…
+      使いかたへ
     </a>
   </div>
+
+  {#if data.series.length > 0}
+    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-3 text-lg my-8">
+      <span>現在の対応書籍は、約</span>
+      <span class="inline-flex items-center gap-2">
+        <FlipNumber value={approxBookCount(data.series)} />冊です。
+      </span>
+    </div>
+  {/if}
 
   <h3 class="text-2xl font-bold mt-8 mb-4 tracking-widest">試してみる</h3>
 

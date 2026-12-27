@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterSeries, sortByReading, type Series } from './series';
+import { approxBookCount, filterSeries, pickRandomRanges, sortByReading, type Series } from './series';
 
 const series = (s: Partial<Series> & { name: string }): Series => ({
 	libName: 'lib',
@@ -58,5 +58,43 @@ describe('filterSeries', () => {
 		expect(names('岩波 新書')).toEqual(['iwanami-shinsho']);
 		expect(names('岩波\u3000文庫')).toEqual(['iwanami-bunko']);
 		expect(names('講談社')).toEqual([]);
+	});
+});
+
+describe('approxBookCount', () => {
+	it('合計を千冊未満で切り捨て、桁区切りを付ける', () => {
+		expect(approxBookCount([series({ name: 'a', count: 90000 }), series({ name: 'b', count: 1999 })])).toBe(
+			'91,000'
+		);
+	});
+});
+
+describe('pickRandomRanges', () => {
+	const list = [
+		series({ name: 'a', count: 10 }),
+		series({ name: 'empty', count: 0 }),
+		series({ name: 'b', count: 3 }),
+		series({ name: 'c', count: 87 })
+	];
+	const pick = (r: number) => {
+		const [{ series, offset }] = pickRandomRanges(list, 1, 5, () => r);
+		return [series.name, offset];
+	};
+
+	it('通しの位置を、書架とその中の位置に直す', () => {
+		expect(pick(0)).toEqual(['a', 0]);
+		expect(pick(0.13)).toEqual(['c', 0]);
+		expect(pick(0.5)).toEqual(['c', 37]);
+	});
+
+	it('書架の末尾を越えず、size より小さい書架は先頭から取る', () => {
+		expect(pick(0.09)).toEqual(['a', 5]);
+		expect(pick(0.12)).toEqual(['b', 0]);
+		expect(pick(0.999)).toEqual(['c', 82]);
+	});
+
+	it('指定した数だけ選び、本がなければ空', () => {
+		expect(pickRandomRanges(list, 10, 5)).toHaveLength(10);
+		expect(pickRandomRanges([], 10, 5)).toEqual([]);
 	});
 });

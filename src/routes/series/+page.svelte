@@ -4,7 +4,7 @@
 	import SeriesCard from '#lib/series/SeriesCard.svelte';
 	import SeriesSearch from '#lib/series/SeriesSearch.svelte';
 	import { Breadcrumb } from '@opencoverjp/honbaco-ui';
-	import { filterSeries, seriesPath } from '#lib/series/series.ts';
+	import { approxBookCount, filterSeries, seriesPath } from '#lib/series/series.ts';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 
@@ -39,7 +39,6 @@
 		goto(url, { shallow: true, replace: true });
 	});
 	const filtered = $derived(filterSeries(data.series, query));
-	const totalBooks = $derived(data.series.reduce((n, s) => n + s.count, 0));
 </script>
 
 <OgMeta
@@ -59,7 +58,7 @@
 	<h1 class="my-4 text-2xl font-semibold tracking-widest">対応シリーズ</h1>
 
 	<!-- 折り返すと日本語の文の間に空白が入るため1行で書く -->
-	<p class="my-4 leading-relaxed text-gray-700">opencoverが背表紙画像に対応している、文庫・新書などのシリーズです。現在、{data.series.length}シリーズ、約{(Math.floor(totalBooks / 1000) * 1000).toLocaleString()}冊を掲載しています。シリーズを選ぶと、背表紙が並んだ本棚を眺められます。</p>
+	<p class="my-4 leading-relaxed text-gray-700">opencoverが背表紙画像に対応している、文庫・新書などのシリーズです。現在、{data.series.length}シリーズ、約{approxBookCount(data.series)}冊を掲載しています。シリーズを選ぶと、背表紙が並んだ本棚を眺められます。</p>
 	<p class="my-4 leading-relaxed text-gray-700">ここに並ぶ背表紙画像は、すべて<a href="/how-to-use" class="font-semibold underline underline-offset-2 hover:no-underline">opencoverのAPI</a>で取得できます。</p>
 
 	<SeriesSearch bind:value={query} />

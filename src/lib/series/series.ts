@@ -56,3 +56,32 @@ export function filterSeries(list: Series[], query: string): Series[] {
 		return terms.every((term) => haystack.includes(term));
 	});
 }
+
+/** 全シリーズの合計冊数を千冊未満で切り捨てた表示用の文字列(例: `90,000`)。 */
+export function approxBookCount(series: Series[]): string {
+	const total = series.reduce((n, s) => n + s.count, 0);
+	return (Math.floor(total / 1000) * 1000).toLocaleString('ja-JP');
+}
+
+/**
+ * 全シリーズの本を通しで並べたとみなし、ランダムな位置を `n` か所選ぶ(冊数の多いシリーズほど選ばれやすい)。
+ * `offset` は、そこから `size` 冊取っても書架の末尾を越えないようにする。
+ */
+export function pickRandomRanges(
+	list: Series[],
+	n: number,
+	size: number,
+	random: () => number = Math.random
+): { series: Series; offset: number }[] {
+	const total = list.reduce((sum, s) => sum + s.count, 0);
+	if (total === 0) return [];
+	return Array.from({ length: n }, () => {
+		let position = Math.floor(random() * total);
+		const series = list.find((s) => {
+			if (position < s.count) return true;
+			position -= s.count;
+			return false;
+		})!;
+		return { series, offset: Math.max(0, Math.min(position, series.count - size)) };
+	});
+}
