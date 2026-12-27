@@ -1,31 +1,25 @@
 /**
  * 「ランダム入力」ボタンが使う ISBN の在庫。ページ全体で 1 つだけ持ち、全ボタンがここから取り出す。
  *
- * - API(GET /v1/random-isbn)は、いずれかのボタンが初めて押されたときに呼ぶ(ページ表示時には呼ばない)
- * - 1 回に 50 件取得し、在庫が 10 件を切ったら裏で次の 50 件を足す
+ * - 対応シリーズの本だけから選ぶ(サイト内部用の /api/series/random-isbn)
+ * - API は、いずれかのボタンに初めてマウスを乗せた・触れた・フォーカスしたときに呼ぶ(ページ表示時には呼ばない)
+ * - 1 回に最大 50 件取得し、在庫が 10 件を切ったら裏で次の 50 件を足す
  * - 取得中に呼ばれたら、新しく取得せず進行中の Promise を共有する(連打・同時押しで多重に呼ばない)
- * - 一度払い出した ISBN は補充時に除外する。サーバーは 60 秒間同じ 200 件の候補から選ぶので、
- *   除外した結果 1 件も増えなかったときは、払い出し済みの記録をクリアして重複を許す
+ * - 一度払い出した ISBN は補充時に除外する。除外した結果 1 件も増えなかったときは、払い出し済みの記録をクリアして重複を許す
  */
 import { preloadImage, spineSrc } from "./cover";
 
-// *.workers.dev ではサーバー側のキャッシュが効かないので、必ずこのホストを使う
-const API = "https://image.opencover.jp/v1/random-isbn";
-const BATCH = 50;
+const API = "/api/series/random-isbn";
 const LOW_WATER = 10;
-
-type RandomIsbnResponse = { isbn: string; isbns?: string[] };
 
 let stock: string[] = [];
 const issued = new Set<string>();
 let inflight: Promise<void> | null = null;
 
 async function fetchOnce(): Promise<string[]> {
-	const response = await fetch(`${API}?count=${BATCH}`);
+	const response = await fetch(API);
 	if (!response.ok) throw new Error(`random-isbn: status ${response.status}`);
-	const json = (await response.json()) as RandomIsbnResponse;
-	// isbns が無い古い形式は [isbn] として扱う(空文字なら 0 件)
-	const isbns = json.isbns ?? (json.isbn ? [json.isbn] : []);
+	const { isbns } = (await response.json()) as { isbns: string[] };
 	if (isbns.length === 0) throw new Error("random-isbn: empty");
 	return isbns;
 }
@@ -47,7 +41,7 @@ function refill(): Promise<void> {
 			const inStock = new Set(stock);
 			let fresh = isbns.filter((isbn) => !issued.has(isbn) && !inStock.has(isbn));
 			if (fresh.length === 0) {
-				// 同じ候補しか返ってこない(60 秒以内の補充など)。止まるよりは重複を許す
+				// 払い出し済みの候補しか返ってこない。止まるよりは重複を許す
 				issued.clear();
 				fresh = isbns.filter((isbn) => !inStock.has(isbn));
 			}
@@ -58,6 +52,13 @@ function refill(): Promise<void> {
 			inflight = null;
 		});
 	return inflight;
+}
+
+/** ボタンが押されそうなときに、先に在庫を用意しておく。在庫があるか取得中なら何もしない */
+export function prefetchRandomIsbns() {
+	if (stock.length > 0 || inflight) return;
+	// 失敗しても、ボタンが押されたときにやり直す
+	refill().catch((err) => console.error("random-isbn prefetch failed:", err));
 }
 
 /** 次に払い出す 1 件の背表紙を先読みしておき、ボタンを押したらすぐ表示できるようにする */

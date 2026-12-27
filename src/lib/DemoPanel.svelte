@@ -6,7 +6,7 @@
   import ShareButtons from "./ShareButtons.svelte";
   import { createCarousel } from "./isbnCarousel.svelte";
   import { preloadBook, whenIdle } from "./cover";
-  import { takeRandomIsbn } from "./randomIsbn";
+  import { prefetchRandomIsbns, takeRandomIsbn } from "./randomIsbn";
   import { yslateFor, defaultShelfColor } from "./shelfColor";
 
   type Props = {
@@ -283,6 +283,8 @@
   <button
     class="size-11 sm:size-16 shrink-0 rounded-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-yslate-400 text-yslate-400 hover:bg-yslate-200 hover:text-yslate-600 flex items-center justify-center cursor-pointer"
     {onclick}
+    onpointerenter={prefetchRandomIsbns}
+    onfocus={prefetchRandomIsbns}
     title="ランダム入力"
     aria-label="ランダム入力"
     aria-busy={pending}
