@@ -15,14 +15,14 @@
     // 本が 1 冊もないときに表示するメッセージ
     emptyMessage = '本がありません',
     showCredits = true,
-    // frontToggle: 右上に「表紙を表示」チェックボックスを出す。
+    // frontToggle: 左上に「表紙を表示」チェックボックスを出す。
     //   true のときは各本の displaySides を使わず、チェックの状態で「背表紙のみ / 表紙と背表紙」を切り替える
     frontToggle = false,
     // showFront: 「表紙を表示」の状態(bindable。初期値の指定や、親での参照に使う)
     showFront = $bindable(false),
-    // controls: 右上に浮かべて表示する、追加の操作（スニペット）
+    // controls: 「表紙を表示」の横に浮かべて表示する、追加の操作（スニペット）
     controls = undefined,
-    // bottomControls: 左下に浮かべて表示する操作（スニペット）。ホバー・フォーカス中だけ出す
+    // bottomControls: 右下に浮かべて表示する操作（スニペット）。ホバー・フォーカス中だけ出す
     //   （ホバーできないタッチ端末では常に出す）
     bottomControls = undefined,
     credits = $bindable([]),
@@ -161,9 +161,9 @@
       class="peer absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-yslate-400"
       aria-label={linkLabel}
     ></a>
-    <!-- 背景(リンク)にホバー・フォーカスしている間だけ、右下にリンク先を表示する(本の上では出さない) -->
+    <!-- 背景(リンク)にホバー・フォーカスしている間だけ、右上にリンク先を表示する(本の上では出さない) -->
     <div
-      class="absolute bottom-3 right-3 z-30 flex items-center gap-1 pl-2 pr-3 py-1.5 rounded bg-white shadow-md text-sm text-yslate-800 pointer-events-none opacity-0 transition-opacity peer-hover:opacity-100 peer-focus-visible:opacity-100"
+      class="absolute top-3 right-3 z-30 flex items-center gap-1 pl-2 pr-3 py-1.5 rounded bg-white shadow-md text-sm text-yslate-800 pointer-events-none opacity-0 transition-opacity peer-hover:opacity-100 peer-focus-visible:opacity-100"
       aria-hidden="true"
     >
       <ChevronRight class="size-4 shrink-0" />
@@ -180,7 +180,7 @@
 
   {#if (frontToggle && books.length > 0) || controls}
     <!-- 本や背景のリンクより手前に出す -->
-    <div class="absolute top-3 right-3 z-30 flex items-center gap-2">
+    <div class="absolute top-3 left-3 z-30 flex items-center gap-2">
       {#if frontToggle && books.length > 0}
         <label
           class="flex items-center gap-2 px-3 py-1.5 rounded bg-white shadow-md text-sm text-yslate-800 cursor-pointer"
@@ -201,7 +201,7 @@
     <!-- 本棚にホバーしている間（またはキーボードでフォーカスしている間）だけ表示する。
          タッチ端末（hover: none）ではホバーできないので常に表示する -->
     <div
-      class="absolute bottom-3 left-3 z-30 flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+      class="absolute bottom-3 right-3 z-30 flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
     >
       {@render bottomControls()}
     </div>
