@@ -87,7 +87,7 @@
       linkLabel="Amazonで見る"
       frontToggle
     >
-      <!-- 共有ボタンは本棚の左下に重ね、ホバー時に表示する -->
+      <!-- 共有ボタンは本棚の右下に重ね、ホバー時に表示する -->
       {#snippet bottomControls()}
         <ShareButtons
           url={meta.url}
