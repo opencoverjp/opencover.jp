@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { approxBookCount, filterSeries, pickRandomRanges, sortByReading, type Series } from './series';
 
 const series = (s: Partial<Series> & { name: string }): Series => ({
-	libName: 'lib',
 	displayName: s.name,
 	count: 0,
 	...s
 });
 
 describe('sortByReading', () => {
-	it('館をまたいで読みの順に並べ、読みがなければ名前を使う', () => {
+	it('読みの順に並べ、読みがなければ名前を使う', () => {
 		const list = [
 			series({ name: 'iwanami-shinsho', displayName: '岩波新書', displayNameKana: 'いわなみしんしょ' }),
 			series({ name: 'iwanami-bunko', displayName: '岩波文庫', displayNameKana: 'いわなみぶんこ' }),
@@ -29,9 +28,8 @@ describe('sortByReading', () => {
 
 describe('filterSeries', () => {
 	const list = [
-		series({ libName: 'iwanami-catalog-library', name: 'iwanami-bunko', displayName: '岩波文庫' }),
+		series({ name: 'iwanami-bunko', displayName: '岩波文庫' }),
 		series({
-			libName: 'iwanami-catalog-library',
 			name: 'iwanami-shinsho',
 			displayName: '岩波新書',
 			displayNameKana: 'いわなみしんしょ',
@@ -46,7 +44,7 @@ describe('filterSeries', () => {
 		expect(names('  \u3000 ')).toHaveLength(3);
 	});
 
-	it('名前・説明・読み・書架名・館名に当たる', () => {
+	it('名前・説明・読み・書架名に当たる', () => {
 		expect(names('岩波')).toEqual(['iwanami-bunko', 'iwanami-shinsho']);
 		expect(names('教養')).toEqual(['iwanami-shinsho']);
 		expect(names('シンショ')).toEqual(['iwanami-shinsho']);

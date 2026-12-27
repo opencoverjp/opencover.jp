@@ -60,10 +60,10 @@ than through the bindings.
 ### Route Structure
 - `/shelf/isbn/[isbn]`: Book shelf view
 - `/goto/[service]/[isbn]`: External service redirects. `/goto/amazon/` also takes a non-book ASIN (`B0…`), used by the top page's ショップ section (items in `src/lib/shopItems.json`, images in `static/shop`)
-- `/series`, `/series/[shelf]/[[pos]]`: 対応シリーズ and their bookshelves, moved from lib.honbaco.com's 目録書架 (which redirects here). Data is oc-lib's `*-catalog-library` libraries (`src/lib/server/series.ts`, list cached 5 min at the edge); shelf names must be unique across them, since the URL has no library name. `unlisted` shelves open by URL but aren't listed (except in dev)
+- `/series`, `/series/[shelf]/[[pos]]`: 対応シリーズ and their bookshelves, moved from lib.honbaco.com's 目録書架 (which redirects here). Data is oc-lib's `/series` (`src/lib/server/series.ts`, list cached 5 min at the edge). `unlisted` shelves open by URL but aren't listed (except in dev)
 - `/series/[shelf]/iframe`: The viewer embedded by that page; `src/hooks.server.ts` redirects direct visits and sets `frame-ancestors`. No header/footer/GTM
 - `/api/series/random-isbn`: Random ISBNs for the top page demo, drawn only from the listed series (same range as the book count shown there). Internal
-- `/api/series/[lib]/[shelf]` (+ `/sizes`, `/pagination`), `/api/cover-info/isbn/[isbn]`: Internal to those pages, not public API
+- `/api/series/[shelf]` (+ `/sizes`, `/pagination`), `/api/cover-info/isbn/[isbn]`: Internal to those pages, not public API
 - `/contact`: Contact form (SvelteKit form action in `+page.server.ts`). Mails go to `CONTACT_TO_ADDRESS` (a verified Email Routing destination) via the `EMAIL` `send_email` binding, with Reply-To set to the sender. No auto-reply is sent
 
 ## Development Notes
