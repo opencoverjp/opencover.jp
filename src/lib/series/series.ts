@@ -1,7 +1,8 @@
-/** 対応シリーズ(oc-lib の目録図書館 `*-catalog-library` の書架)の一覧の 1 件。 */
+/** oc-lib でシリーズの本が属する libName。honbaco-ui が仕切りの付け方を決めるのに使う。 */
+export const SERIES_LIB = 'series';
+
+/** 対応シリーズ(oc-lib の `/series`)の一覧の 1 件。 */
 export interface Series {
-	/** 書架が属する oc-lib の館。URL には出さず、API を引くのに使う。 */
-	libName: string;
 	name: string;
 	displayName: string;
 	/** ひらがなの読み。一覧はこの順に並べる。 */
@@ -19,8 +20,8 @@ export function seriesPath(shelf: string): string {
 }
 
 /** サイト内部用の書架 API のパス(本・`/sizes`・`/pagination`)。公開 API(`/api/v1`)ではない。 */
-export function seriesApiBase(libName: string, shelf: string): string {
-	return `/api/series/${libName}/${shelf}`;
+export function seriesApiBase(shelf: string): string {
+	return `/api/series/${shelf}`;
 }
 
 export function isPublic(series: Pick<Series, 'visibility'>): boolean {
@@ -44,14 +45,14 @@ function normalizeForSearch(text: string): string {
 
 /**
  * 検索語に合うシリーズ。語は空白(全角も)で区切り、すべての語が名前・読み・説明・
- * 書架名・館名のどれかに含まれるものを返す。空なら全件。
+ * 書架名のどれかに含まれるものを返す。空なら全件。
  */
 export function filterSeries(list: Series[], query: string): Series[] {
 	const terms = normalizeForSearch(query).split(/\s+/).filter(Boolean);
 	if (terms.length === 0) return list;
 	return list.filter((s) => {
 		const haystack = normalizeForSearch(
-			[s.displayName, s.displayNameKana ?? '', s.description ?? '', s.name, s.libName].join('\n')
+			[s.displayName, s.displayNameKana ?? '', s.description ?? '', s.name].join('\n')
 		);
 		return terms.every((term) => haystack.includes(term));
 	});

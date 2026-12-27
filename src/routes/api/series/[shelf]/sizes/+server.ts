@@ -1,6 +1,6 @@
 import { waitUntil } from 'cloudflare:workers';
 import { readFilters, writeFilters } from '@opencoverjp/honbaco-ui/shelf';
-import { checkSeriesParams, fetchLib } from '#lib/server/series.ts';
+import { checkSeriesName, fetchLib } from '#lib/server/series.ts';
 import type { RequestHandler } from './$types';
 
 const MAX_AGE_SECONDS = 300;
@@ -10,7 +10,7 @@ const MAX_AGE_SECONDS = 300;
  * 書架ページと中の iframe が 1 回ずつ引き、oc-lib は毎回 1 秒ほどかかるので、エッジに置く。
  */
 export const GET: RequestHandler = async ({ url, params }) => {
-	const { lib, shelf } = checkSeriesParams(params);
+	const shelf = checkSeriesName(params.shelf);
 	const remote = new URLSearchParams({
 		sort: url.searchParams.get('sort') || 'callId',
 		order: url.searchParams.get('order') || 'asc'
@@ -21,7 +21,7 @@ export const GET: RequestHandler = async ({ url, params }) => {
 
 	// クエリの順番をそろえたキー
 	const cache = globalThis.caches?.default;
-	const key = new Request(`${url.origin}/api/series/${lib}/${shelf}/sizes?${remote}`);
+	const key = new Request(`${url.origin}/api/series/${shelf}/sizes?${remote}`);
 	try {
 		const hit = await cache?.match(key);
 		if (hit) return hit;
@@ -29,7 +29,7 @@ export const GET: RequestHandler = async ({ url, params }) => {
 		// キャッシュが使えなければ oc-lib から取る
 	}
 
-	const data = await fetchLib(`/libs/${lib}/shelves/${shelf}/sizes?${remote}`);
+	const data = await fetchLib(`/series/${shelf}/sizes?${remote}`);
 	const response = Response.json(
 		{
 			widths: data.widths ?? [],

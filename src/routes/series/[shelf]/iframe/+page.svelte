@@ -9,7 +9,7 @@
 
 <ShelfViewer
 	data={data.viewer}
-	apiBase={seriesApiBase(series.libName, series.name)}
+	apiBase={seriesApiBase(series.name)}
 	sourceUrl="https://opencover.jp{seriesPath(series.name)}"
 	siteName="opencover"
 	icon="/favicon-32x32.png"

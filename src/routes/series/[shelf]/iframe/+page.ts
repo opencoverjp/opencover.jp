@@ -1,5 +1,5 @@
 import { loadShelfViewer } from '@opencoverjp/honbaco-ui/shelf';
-import { seriesApiBase } from '#lib/series/series.ts';
+import { SERIES_LIB, seriesApiBase } from '#lib/series/series.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ url, fetch, parent }) => {
@@ -8,10 +8,10 @@ export const load: PageLoad = async ({ url, fetch, parent }) => {
 		viewer: await loadShelfViewer({
 			fetch,
 			url,
-			libName: series.libName,
+			libName: SERIES_LIB,
 			shelf: series.name,
 			shelves,
-			apiBase: seriesApiBase(series.libName, series.name)
+			apiBase: seriesApiBase(series.name)
 		})
 	};
 };

@@ -13,7 +13,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const results = await Promise.allSettled(
 		ranges.map(({ series, offset }) =>
 			fetchLib(
-				`/libs/${series.libName}/shelves/${series.name}?limit=${BOOKS_PER_RANGE}&offset=${offset}&sort=callId&order=asc`
+				`/series/${series.name}?limit=${BOOKS_PER_RANGE}&offset=${offset}&sort=callId&order=asc`
 			)
 		)
 	);
