@@ -85,11 +85,11 @@
   </div>
 
   {#if data.series.length > 0}
-    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-3 text-lg my-8">
-      <span>現在の対応書籍は、約</span>
-      <span class="inline-flex items-center gap-2">
-        <FlipNumber value={approxBookCount(data.series)} />冊です。
-      </span>
+    <div class="flex flex-col items-center text-lg my-8 rounded-lg border border-yslate-300 px-4 py-6">
+      <div class="border-b border-yslate-300 px-8 pb-2 mb-4 font-bold tracking-widest">対応書籍</div>
+      <div class="flex items-center gap-2">
+        約 <FlipNumber value={approxBookCount(data.series)} /> 冊
+      </div>
     </div>
   {/if}
 
