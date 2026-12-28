@@ -29,8 +29,14 @@ describe('describeShelves', () => {
 		expect(shelf.count).toBe(3);
 	});
 
-	it('シリーズが見つからない書架は、元の説明文のままにする', () => {
-		const shelf = { name: 'hayakawa-bunko-ja', description: '固定の説明' };
-		expect(describeShelves([shelf], catalog)).toEqual([shelf]);
+	it('シリーズが見つからない書架と、材料が取れなかったときは、既定の説明文にする', () => {
+		const shelf = {
+			name: 'hayakawa-bunko-ja',
+			displayName: 'ハヤカワ文庫JA',
+			description: '固定の説明'
+		};
+		const expected = [{ ...shelf, description: 'ハヤカワ文庫JAを収めています。' }];
+		expect(describeShelves([shelf], catalog)).toEqual(expected);
+		expect(describeShelves([shelf], null)).toEqual(expected);
 	});
 });

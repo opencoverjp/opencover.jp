@@ -96,7 +96,7 @@ async function loadShelves(origin: string): Promise<Shelf[]> {
 	}
 	const [{ series: shelves }, catalog] = await Promise.all([fetchLib('/series'), fetchCatalog()]);
 	if (!Array.isArray(shelves)) error(502, 'シリーズの一覧を取得できませんでした。');
-	const series = catalog ? describeShelves(shelves, catalog) : shelves;
+	const series = describeShelves(shelves, catalog);
 	if (cache) {
 		const response = Response.json(series, {
 			headers: { 'Cache-Control': `public, max-age=${LIST_MAX_AGE_SECONDS}` }
