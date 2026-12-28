@@ -12,6 +12,12 @@ OpenCover.jp is a SvelteKit web application deployed on Cloudflare Workers that 
 - **Build**: `npm run build` (builds for Cloudflare Workers)
 - **Preview**: `npm run preview`
 - **Deploy**: `npm run deploy` (`vite build && wrangler deploy`; the build writes the deploy config to `.wrangler/deploy/config.json`)
+- **Deploy to staging**: `pnpm deploy:staging` (sets `CLOUDFLARE_ENV=staging` at build time; `wrangler deploy --env` has no effect on the built config)
+
+### Staging
+- https://staging.opencover.jp, Worker `opencoverjp-staging` (`env.staging` in `wrangler.jsonc`), restricted with Cloudflare Access. Upstream workers are the production ones
+- `isStaging` (`src/lib/staging.ts`) comes from the `ENVIRONMENT` var. Staging lists `unlisted` series, sends `X-Robots-Tag: noindex`, loads no analytics, and prefixes contact mails with `[staging]`
+- `vars`, `services` and `send_email` aren't inherited: change them in both places. Secrets are set separately with `wrangler secret put <NAME> --env staging`
 
 ## Architecture
 
@@ -60,7 +66,7 @@ than through the bindings.
 ### Route Structure
 - `/shelf/isbn/[isbn]`: Book shelf view
 - `/goto/[service]/[isbn]`: External service redirects. `/goto/amazon/` also takes a non-book ASIN (`B0…`), used by the top page's ショップ section (items in `src/lib/shopItems.json`, images in `static/shop`)
-- `/series`, `/series/[shelf]/[[pos]]`: 対応シリーズ and their bookshelves, moved from lib.honbaco.com's 目録書架 (which redirects here). Data is oc-lib's `/series` (`src/lib/server/series.ts`, list cached 5 min at the edge). `unlisted` shelves open by URL but aren't listed (except in dev)
+- `/series`, `/series/[shelf]/[[pos]]`: 対応シリーズ and their bookshelves, moved from lib.honbaco.com's 目録書架 (which redirects here). Data is oc-lib's `/series` (`src/lib/server/series.ts`, list cached 5 min at the edge). `unlisted` shelves open by URL but aren't listed (except in dev and staging)
 - `/series/[shelf]/iframe`: The viewer embedded by that page; `src/hooks.server.ts` redirects direct visits and sets `frame-ancestors`. No header/footer/GTM
 - `/api/series/random-isbn`: Random ISBNs for the top page demo, drawn only from the listed series (same range as the book count shown there). Internal
 - `/api/series/[shelf]` (+ `/sizes`, `/pagination`), `/api/cover-info/isbn/[isbn]`: Internal to those pages, not public API

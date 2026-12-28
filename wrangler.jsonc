@@ -45,5 +45,51 @@
       "service": "oc-image",
       "entrypoint": "OgImages"
     }
-  ]
+  ],
+  "env": {
+    // staging.opencover.jp。非公開のシリーズも一覧に出すので、Cloudflare Access で閲覧者を制限する。
+    // Access を通らない workers.dev とプレビュー URL は閉じておく。
+    // vars とバインディングは上から引き継がれないので、上を変えたらここも直す
+    "staging": {
+      "name": "opencoverjp-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        {
+          "pattern": "staging.opencover.jp",
+          "custom_domain": true
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "staging"
+      },
+      // お問い合わせフォーム(src/routes/contact)。宛先は Secret の CONTACT_TO_ADDRESS
+      "send_email": [
+        {
+          "name": "EMAIL"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BIB",
+          "service": "oc-bib"
+        },
+        {
+          "binding": "STYLE",
+          "service": "oc-style"
+        },
+        {
+          // Random ISBNs (src/lib/server/upstream.ts imageFetch). oc-image's workers.dev is closed
+          "binding": "IMAGE",
+          "service": "oc-image"
+        },
+        {
+          // OG images: RPC OgImages.shelf (src/lib/server/og.ts). oc-image has no public OG route
+          "binding": "OG",
+          "service": "oc-image",
+          "entrypoint": "OgImages"
+        }
+      ]
+    }
+  }
 }

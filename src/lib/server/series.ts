@@ -3,6 +3,7 @@ import { waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import type { Shelf } from '@opencoverjp/honbaco-ui/shelf';
 import { isPublic, sortByReading, type Series } from '#lib/series/series.ts';
+import { isStaging } from '#lib/staging.ts';
 import { UPSTREAM } from './upstream';
 
 const SHELF_NAME = /^[a-z0-9-]+$/;
@@ -69,8 +70,11 @@ async function loadShelves(origin: string): Promise<Shelf[]> {
 	return series;
 }
 
-/** 一覧に出すシリーズ。非公開のものは開発サーバーでだけ出す。 */
-export async function listSeries(origin: string, includeUnlisted = dev): Promise<Series[]> {
+/** 一覧に出すシリーズ。非公開のものは開発サーバーとステージングでだけ出す。 */
+export async function listSeries(
+	origin: string,
+	includeUnlisted = dev || isStaging
+): Promise<Series[]> {
 	const series = sortByReading((await loadShelves(origin)).map(toSeries));
 	return includeUnlisted ? series : series.filter(isPublic);
 }

@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import { CONTACT_TO_ADDRESS } from '$app/env/private';
 import { verifyTurnstile } from '#lib/server/turnstile.ts';
+import { isStaging } from '#lib/staging.ts';
 import type { Actions } from './$types';
 
 const FROM = { email: 'contact@opencover.jp', name: 'opencover お問い合わせフォーム' };
@@ -65,7 +66,7 @@ export const actions = {
 			return failWith(400, values, { turnstile: '確認に失敗しました。もう一度お試しください。' });
 		}
 
-		const subject = `[opencover] お問い合わせ: ${values.name}`;
+		const subject = `${isStaging ? '[staging] ' : ''}[opencover] お問い合わせ: ${values.name}`;
 		const body = [
 			`お名前: ${values.name}`,
 			`メール: ${values.email}`,
