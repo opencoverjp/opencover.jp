@@ -68,14 +68,12 @@
 
 <div class="container mx-auto py-4">
   <div class="mt-8 mb-4 tracking-widest">
-    <h2 class="text-2xl font-bold mb-4">自由に使える書籍カバー画像を</h2>
+    <h2 class="text-2xl font-bold mb-4">本のカバー画像を、だれでも自由に</h2>
     <h3 class="text-2xl ">opencoverとは</h3>
   </div>
 
   <div class="text-md sm:text-lg md:text-lg lg:text-lg leading-loose my-4">
-    opencoverは、本のカバー画像を生成し配信するウェブAPIです。
-    非営利のプロジェクトです。どなたでもご自由にお使いいただけます。
-    ISBNを指定したURLを呼び出すことで、かんたんに背表紙画像を取得できます。
+    本の背表紙などのカバー画像を生成し、配信するウェブAPIです。ISBNを入れたURLを指定するだけで、画像を表示できます。非営利のプロジェクトとして運営しており、どなたでも自由にお使いいただけます。
     <a
       href="how-to-use"
       class="p-2 px-4 text-sm border border-yslate-300 rounded-full hover:bg-yslate-100"
