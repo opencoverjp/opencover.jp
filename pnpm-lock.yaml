@@ -17,8 +17,8 @@ importers:
         specifier: ^0.483.0
         version: 0.483.0(svelte@5.63.0)
       '@opencoverjp/honbaco-ui':
-        specifier: ^0.3.3
-        version: 0.3.3(svelte@5.63.0)
+        specifier: ^0.3.4
+        version: 0.3.4(svelte@5.63.0)
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -535,8 +535,8 @@ packages:
     peerDependencies:
       svelte: ^5
 
-  '@opencoverjp/honbaco-ui@0.3.3':
-    resolution: {integrity: sha512-DzW6hIg26PUpFKNsfyWhb5TWgrZ7SKdjeKdCB2xKC4ft0QL4gisZ69BfRac1Wd3irs8loOMmQX+oGyQEnm38KQ==, tarball: https://npm.pkg.github.com/download/@opencoverjp/honbaco-ui/0.3.3/5e16a814d17275694e51812252d5393b9e4dbf2c}
+  '@opencoverjp/honbaco-ui@0.3.4':
+    resolution: {integrity: sha512-+JlcvfMwiiGGdEC9n4Z2ozY6+nuT3JniclP5oHmgHKwdGp2NNpfqDh/PEPpkzanAraOYezA3LUaQBLVqSprTAw==, tarball: https://npm.pkg.github.com/download/@opencoverjp/honbaco-ui/0.3.4/776b39247a8b285d4b740f86ed8a9409723efe9f}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -1858,7 +1858,7 @@ snapshots:
     dependencies:
       svelte: 5.63.0
 
-  '@opencoverjp/honbaco-ui@0.3.3(svelte@5.63.0)':
+  '@opencoverjp/honbaco-ui@0.3.4(svelte@5.63.0)':
     dependencies:
       '@lucide/svelte': 0.564.0(svelte@5.63.0)
       d3: 7.9.2

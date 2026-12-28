@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import type { Shelf } from '@opencoverjp/honbaco-ui/shelf';
+import { describeShelves, type SeriesCatalog } from '#lib/series/description.ts';
 import { isPublic, sortByReading, type Series } from '#lib/series/series.ts';
 import { isStaging } from '#lib/staging.ts';
 import { UPSTREAM } from './upstream';
@@ -9,6 +10,8 @@ import { UPSTREAM } from './upstream';
 const SHELF_NAME = /^[a-z0-9-]+$/;
 
 const LIST_MAX_AGE_SECONDS = 300;
+
+const CATALOG_TIMEOUT_MS = 5000;
 
 /** oc-lib の JSON を取る。404 はそのまま 404、ほかの失敗は 502 にする。 */
 export async function fetchLib(path: string) {
@@ -49,6 +52,38 @@ function toSeries(s: Shelf): Series {
 	};
 }
 
+async function fetchList<T>(url: string, key: string): Promise<T[]> {
+	const response = await fetch(url, { signal: AbortSignal.timeout(CATALOG_TIMEOUT_MS) });
+	if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+	const list = (await response.json())[key];
+	if (!Array.isArray(list)) throw new Error(`${url} has no ${key}`);
+	return list;
+}
+
+/** 説明文の材料を取る。説明文は補助なので、取れなければ null を返してページは出す。 */
+async function fetchCatalog(): Promise<SeriesCatalog | null> {
+	try {
+		const [series, publishers, types] = await Promise.all([
+			fetchList<SeriesCatalog['series'][number]>(
+				`${UPSTREAM.series}/api/v1/series?limit=1000`,
+				'data'
+			),
+			fetchList<SeriesCatalog['publishers'][number]>(
+				`${UPSTREAM.publisher}/api/v1/publishers?limit=1000`,
+				'data'
+			),
+			fetchList<SeriesCatalog['types'][number]>(
+				`${UPSTREAM.type}/api/v1/types?limit=1000`,
+				'types'
+			)
+		]);
+		return { series, publishers, types };
+	} catch (e) {
+		console.error('series catalog request failed:', e);
+		return null;
+	}
+}
+
 /** 全シリーズの書架(色や寸法を含む。非公開も含む)。冊数を数えるのが重いので、エッジに 5 分置く。 */
 async function loadShelves(origin: string): Promise<Shelf[]> {
 	const cache = globalThis.caches?.default;
@@ -59,8 +94,9 @@ async function loadShelves(origin: string): Promise<Shelf[]> {
 	} catch {
 		// キャッシュが使えなければ oc-lib から取る
 	}
-	const { series } = await fetchLib('/series');
-	if (!Array.isArray(series)) error(502, 'シリーズの一覧を取得できませんでした。');
+	const [{ series: shelves }, catalog] = await Promise.all([fetchLib('/series'), fetchCatalog()]);
+	if (!Array.isArray(shelves)) error(502, 'シリーズの一覧を取得できませんでした。');
+	const series = describeShelves(shelves, catalog);
 	if (cache) {
 		const response = Response.json(series, {
 			headers: { 'Cache-Control': `public, max-age=${LIST_MAX_AGE_SECONDS}` }
