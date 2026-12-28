@@ -8,7 +8,8 @@
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
-		"deploy": "vite build && wrangler deploy"
+		"deploy": "vite build && wrangler deploy",
+		"deploy:staging": "CLOUDFLARE_ENV=staging vite build && wrangler deploy"
 	},
 	"devDependencies": {
 		"@rollup/pluginutils": "^5.5.1",

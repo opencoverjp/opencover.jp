@@ -1,13 +1,21 @@
 import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
+import { isStaging } from '#lib/staging.ts';
 
 // 書架ビューア(/series/*/iframe)を埋め込んでよい親ページ。lib.honbaco.com の本番と同じ。
 // https://*.honbaco.com は honbaco.com を含まないので別に書く。
 const FRAME_ANCESTORS =
 	"'self' https://honbaco.com https://*.honbaco.com http://localhost:* https://localhost:*";
 
-export const handle: Handle = async ({ event, resolve }) => {
+export const handle: Handle = async (input) => {
+	const response = await handleShelfViewer(input);
+	// ステージングは検索に載せない
+	if (isStaging) response.headers.set('x-robots-tag', 'noindex, nofollow');
+	return response;
+};
+
+const handleShelfViewer: Handle = async ({ event, resolve }) => {
 	const { pathname, search } = event.url;
 	if (!/^\/series\/[^/]+\/iframe$/.test(pathname)) return resolve(event);
 

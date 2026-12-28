@@ -22,7 +22,7 @@
 		/** Gray name that turns black on hover (used for the もっとみる card). */
 		muted?: boolean;
 		href: string;
-		/** Anything but `public` shows a 非公開 label (only listed on the dev server). */
+		/** Anything but `public` shows a 非公開 label (only listed on the dev server and staging). */
 		visibility?: string;
 	}
 

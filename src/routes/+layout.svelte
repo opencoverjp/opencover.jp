@@ -5,6 +5,7 @@
 	import { setCoverApiBase } from '@opencoverjp/honbaco-ui';
 	import Header from "../lib/Header.svelte";
 	import Footer from "../lib/Footer.svelte";
+	import { isStaging } from "#lib/staging.ts";
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -15,6 +16,9 @@
 	// 書架ページに埋め込むビューア。サイトの枠も計測も付けない(計測は親ページがする)
 	const isShelfViewer = $derived(/^\/series\/[^/]+\/iframe$/.test(page.url.pathname));
 
+	// 計測しないページ。ステージングは本番の数字に混ぜない
+	const isUntracked = $derived(isShelfViewer || isStaging);
+
 	// サイト内での移動を GTM に伝える(GTM 側はカスタムイベント page_view で受ける)。
 	// 最初の表示は GTM が自分で数えるので送らない。検索欄の入力や棚の移動は shallow な goto で、
 	// page.url が変わらないので数えない。(引数の shallow では判定しない: そうした履歴へ
@@ -23,7 +27,7 @@
 	afterNavigate(({ to, type }) => {
 		const moved = page.url.pathname !== lastPathname;
 		lastPathname = page.url.pathname;
-		if (type === 'enter' || !moved || !to || isShelfViewer) return;
+		if (type === 'enter' || !moved || !to || isUntracked) return;
 		window.dataLayer = window.dataLayer ?? [];
 		window.dataLayer.push({
 			event: 'page_view',
@@ -38,7 +42,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="manifest" href="/site.webmanifest">
-	{#if !isShelfViewer}
+	{#if !isUntracked}
 	<!-- Google タグ。/7cye/ は Cloudflare の Google tag gateway の計測パスで、GTM-MPGLQ8VW を返す
 	     (開発サーバーには無い)。gateway を無効にしたりパスを変えたりすると計測が止まるので、
 	     ここも直すこと。この script を変えたら vite.config.js の CSP のハッシュも替える。
@@ -58,7 +62,9 @@
   </div>
 {/if}
 
+{#if !isUntracked}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MPGLQ8VW" title="Google Tag Manager" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+{/if}
 
 <div class="flex flex-col min-h-screen justify-between">
   <div class="fixed top-0 left-0 right-0 z-50">
