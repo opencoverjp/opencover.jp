@@ -299,7 +299,7 @@
   <div class="w-full p-4 sm:p-6 border-2 border-black rounded-sm">
     <!-- 外枠の padding を打ち消して、枠線に密着させる -->
     <p class="-mx-4 -mt-4 mb-4 sm:-mx-6 sm:-mt-6 sm:mb-6 p-4 bg-yslate-100 border-b border-yslate-300 text-yslate-800">
-      ISBNを入力し、表示したい本にチェックを付けてください。
+      ISBNを入力し、表示したい本にチェックを付けてください。<RefreshCcw class="inline size-4 align-[-0.125em]" role="img" aria-hidden="false" aria-label="ランダム入力ボタン" />を押すとランダムなISBNを入力できます。
     </p>
     <!-- 狭い画面（sm 未満）では行の各部品（ボタンはタップしやすい 44px）と文字を小さくして、幅 360px でもパネルに収める -->
     <div class="flex flex-col lg:flex-row gap-4 sm:gap-6">
