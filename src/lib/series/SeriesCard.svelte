@@ -112,16 +112,19 @@
 		box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.18);
 	}
 
-	/* 無地の本（幅 7px + すき間 1px の繰り返し）。棚板の奥行きの中ほどに立てる */
+	/* 無地の本（幅 7px + すき間 1px の繰り返し）。棚板の奥行きの中ほどに立てる。
+	   影に filter: drop-shadow() は使わない: iOS Safari では、横スクロール領域（トップページ）で
+	   はじめ画面外にあった本が描画されないことがある。box-shadow は要素の内側に出ないので、
+	   すき間に落ちる影は半透明の黒で描く */
 	.books {
 		--margin: calc(var(--depth) + 5px);
 		inset: calc(var(--depth) + 9px) var(--margin) calc(var(--depth) * 0.5);
 		background: repeating-linear-gradient(
 			to right,
 			var(--color-yslate-200) 0 7px,
-			transparent 7px 8px
+			rgb(0 0 0 / 0.27) 7px 8px
 		);
-		filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+		box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
 	}
 	/* 本が途中で切れないよう、幅を本の整数倍（最後のすき間 1px は除く）に切り下げて中央に置く。
 	   左の位置も 1px 単位にそろえてにじみを防ぐ。round() 非対応のブラウザでは左右の余白のまま */
