@@ -58,6 +58,8 @@ than through the bindings.
 - `/shelf/isbn/[isbn]`: Book shelf view
 - `/goto/[service]/[isbn]`: External service redirects
 - `/series`, `/series/[shelf]/[[pos]]`: 対応シリーズ and their bookshelves, moved from lib.honbaco.com's 目録書架 (which redirects here). Data is oc-lib's `/series` (`src/lib/server/series.ts`, list cached 5 min at the edge). `unlisted` shelves open by URL but aren't listed (except in dev)
+- `/series/[shelf]/isbn/[isbn]`: One book of a series, and its canonical URL (single-book `/shelf/isbn/[isbn]` pages point there). The shelf page also shows this URL while the book's modal is open (`src/lib/series/bookUrl.ts`); a direct visit gets the standalone page
+- `/sitemap.xml`: Index of `/sitemaps/pages.xml` and `/sitemaps/series-[shelf].xml` (books, only for `SITEMAP_BOOK_SERIES`)
 - `/series/[shelf]/iframe`: The viewer embedded by that page; `src/hooks.server.ts` redirects direct visits and sets `frame-ancestors`. No header/footer/GTM
 - `/api/series/[shelf]` (+ `/sizes`, `/pagination`), `/api/cover-info/isbn/[isbn]`: Internal to those pages, not public API
 

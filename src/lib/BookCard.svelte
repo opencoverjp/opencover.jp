@@ -37,7 +37,8 @@
     },
   ];
 
-  const {book, index} = $props();
+  // headingLevel: 書名の見出しの段。本 1 冊のページでは 1 にする
+  const {book, index, headingLevel = 3} = $props();
 
   const hyphenedIsbn = $derived(
     isbn3.parse(book.book?.isbn)?.isValid ? isbn3.parse(book.book?.isbn)?.isbn13h : "");
@@ -73,13 +74,13 @@
     <!-- 書誌情報を上端、リンクを下端に揃える -->
     <div class="min-w-0 flex-1 flex flex-col justify-between gap-6">
     <div>
-    <h3 class="book-title flex items-center gap-2 text-xl font-bold">
+    <svelte:element this={`h${headingLevel}`} class="book-title flex items-center gap-2 text-xl font-bold">
     <span>
       {book.book?.title}{book.book?.subtitle
         ? `──${book.book?.subtitle}`
         : ""}
     </span>
-  </h3>
+  </svelte:element>
 
   <div class="my-3">
     {book.book?.author}

@@ -32,7 +32,7 @@
 	"type": "module",
 	"dependencies": {
 		"@lucide/svelte": "^0.483.0",
-		"@opencoverjp/honbaco-ui": "^0.3.6",
+		"@opencoverjp/honbaco-ui": "^0.4.0",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@tailwindcss/vite": "^4.3.5",
 		"isbn3": "^2.0.14",

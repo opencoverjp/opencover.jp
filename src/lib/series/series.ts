@@ -19,6 +19,18 @@ export function seriesPath(shelf: string): string {
 	return `/series/${shelf}`;
 }
 
+/** シリーズの本 1 冊のページ。書架で本の詳細を開いている間も、この URL になる。 */
+export function seriesBookPath(shelf: string, isbn: string): string {
+	return `${seriesPath(shelf)}/isbn/${isbn}`;
+}
+
+/** 本 1 冊のページをサイトマップに載せるシリーズ。検索への登録状況を見ながら増やす。 */
+export const SITEMAP_BOOK_SERIES: readonly string[] = [
+	'iwanami-bunko',
+	'bluebacks',
+	'kobunsha-koten-shinyaku-bunko'
+];
+
 /** サイト内部用の書架 API のパス(本・`/sizes`・`/pagination`)。公開 API(`/api/v1`)ではない。 */
 export function seriesApiBase(shelf: string): string {
 	return `/api/series/${shelf}`;
