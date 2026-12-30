@@ -3,7 +3,7 @@ import { waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
 import type { Shelf, ShelfBook } from '@opencoverjp/honbaco-ui/shelf';
 import { describeShelves, type SeriesCatalog } from '#lib/series/description.ts';
-import { isPublic, seriesBookPath, sortByReading, type Series } from '#lib/series/series.ts';
+import { isPublic, limitSorts, seriesBookPath, sortByReading, type Series } from '#lib/series/series.ts';
 import { isStaging } from '#lib/staging.ts';
 import { UPSTREAM } from './upstream';
 
@@ -122,7 +122,7 @@ export async function findSeries(
 ): Promise<{ series: Series; shelf: Shelf }> {
 	const shelf = (await loadShelves(origin)).find((s) => s.name === name);
 	if (!shelf) error(404, 'シリーズが見つかりませんでした。');
-	return { series: toSeries(shelf), shelf };
+	return { series: toSeries(shelf), shelf: limitSorts(shelf) };
 }
 
 /** oc-lib が返すシリーズの本 1 冊。 */
