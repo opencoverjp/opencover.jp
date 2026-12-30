@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import isbn3 from 'isbn3';
-import { locateBook } from '@opencoverjp/honbaco-ui/shelf';
+import { bookHash, locateBook } from '@opencoverjp/honbaco-ui/shelf';
 import { bookJsonLd } from '#lib/series/bookJsonLd.ts';
 import {
 	isPublic,
@@ -82,7 +82,10 @@ export const load: PageServerLoad = async ({ params, parent, fetch }) => {
 			pages: book.pages ?? null
 		},
 		place,
-		shelfHref: place && place.pos > 1 ? `${seriesPath(series.name)}/${place.pos}` : seriesPath(series.name),
+		// 棚の位置が分かれば、その棚でこの本の詳細を開く
+		shelfHref: place
+			? `${seriesPath(series.name)}${place.pos > 1 ? `/${place.pos}` : ''}${bookHash(isbn)}`
+			: seriesPath(series.name),
 		indexable: isPublic(series),
 		meta: {
 			title: `『${book.title}』(${series.displayName}) | opencover`,

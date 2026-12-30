@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Breadcrumb } from '@opencoverjp/honbaco-ui';
 	import {
+		bookInHash,
 		BookUrl,
 		markTourSeen,
 		ShelfEmbed,
@@ -90,10 +91,24 @@
 		if (type === 'popstate' && bookInAddress() && !bookUrl.active) location.reload();
 	});
 
+	// 本のページの「この本のある棚を見る」(#book=…)から来たら、その本の詳細を開く。
+	// 先に # を消しておく。残すと、閉じた後や「戻る」で来たときにまた開いてしまう。
+	afterNavigate(async () => {
+		const isbn = bookInHash(location.hash);
+		if (!isbn) return;
+		await goto(location.pathname + location.search, {
+			shallow: true,
+			replace: true,
+			state: page.state
+		});
+		embed?.showBook(isbn);
+	});
+
 	// 使い方ガイドは初回だけ自動で開く。localStorage を読むので、マウント後に決める。
+	// 本の詳細を開くときは重なるので出さず、次に書架を開いたときに出す。
 	let tourOpen = $state(false);
 	$effect(() => {
-		tourOpen = shouldAutoOpenTour();
+		tourOpen = !bookInHash(location.hash) && shouldAutoOpenTour();
 	});
 </script>
 
