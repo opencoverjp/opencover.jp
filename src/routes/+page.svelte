@@ -88,6 +88,9 @@
       <div class="flex items-center gap-2">
         約 <FlipNumber value={approxBookCount(data.series)} /> 冊
       </div>
+      <div class="mt-4 text-center text-xs text-gray-500">
+        対応書籍とは、待ち時間なく背表紙画像が返ってくる書籍のことです。
+      </div>
     </div>
   {/if}
 
