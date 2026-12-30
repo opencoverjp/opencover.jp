@@ -12,6 +12,7 @@
 		"deploy:staging": "CLOUDFLARE_ENV=staging vite build && wrangler deploy"
 	},
 	"devDependencies": {
+		"@opencoverjp/honbaco-ui": "^0.6.0",
 		"@rollup/pluginutils": "^5.6.1",
 		"@sveltejs/adapter-cloudflare": "^9.1.0",
 		"@sveltejs/kit": "^3.7.0",
@@ -32,7 +33,6 @@
 	"type": "module",
 	"dependencies": {
 		"@lucide/svelte": "^0.483.0",
-		"@opencoverjp/honbaco-ui": "^0.5.0",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@tailwindcss/vite": "^4.3.5",
 		"isbn3": "^2.0.14",

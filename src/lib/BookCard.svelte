@@ -1,6 +1,7 @@
 <script lang="ts">
   import isbn3 from "isbn3";
   import { MediaQuery } from "svelte/reactivity";
+  import { BookCover, fetchCoverSource, type CoverSource } from "@opencoverjp/honbaco-ui";
   import BookSpine from "#lib/BookSpine.svelte";
   import { AD_NOTICE, shopLinks } from "#lib/shopLinks.ts";
 
@@ -38,12 +39,36 @@
   ];
 
   // headingLevel: 書名の見出しの段。本 1 冊のページでは 1 にする
-  const {book, index, headingLevel = 3} = $props();
+  // cover: 表紙も出す。書架で開く「本の詳細」(honbaco-ui の BookModal)と同じ画像
+  const {book, index, headingLevel = 3, cover = false} = $props();
+
+  // 表紙の出典。書影の提供元へのリンクを画像の下に出す
+  let coverSource = $state.raw<CoverSource | null>(null);
+  $effect(() => {
+    if (!cover) return;
+    const target = book.book;
+    coverSource = null;
+    fetchCoverSource(target).then((source) => {
+      if (book.book === target) coverSource = source;
+    });
+  });
 
   const hyphenedIsbn = $derived(
     isbn3.parse(book.book?.isbn)?.isValid ? isbn3.parse(book.book?.isbn)?.isbn13h : "");
 
 </script>
+
+<!-- 枠の大きさは決まっているので、画像が届いても周りは動かない -->
+{#snippet front(width: string, height: string)}
+  <BookCover book={book.book} side="front" {width} {height} />
+  <div class="mt-2 h-4 text-center text-xs text-gray-500">
+    {#if coverSource?.link}
+      <a href={coverSource.link} target="_blank" rel="noopener" class="hover:text-gray-800">{coverSource.name}</a>
+    {:else}
+      {coverSource?.name}
+    {/if}
+  </div>
+{/snippet}
 
 <!-- 背景は上が明るく下が暗いグラデーション。
      高さは Bookshelf(h-[500px])に揃え、内容が多いときだけ伸ばす -->
@@ -71,9 +96,16 @@
       </div>
     </div>
 
+    {#if cover}
+      <div class="hidden shrink-0 lg:block">{@render front("12rem", "17rem")}</div>
+    {/if}
+
     <!-- 書誌情報を上端、リンクを下端に揃える -->
     <div class="min-w-0 flex-1 flex flex-col justify-between gap-6">
     <div>
+    {#if cover}
+      <div class="mb-4 w-max lg:hidden">{@render front("7rem", "10rem")}</div>
+    {/if}
     <svelte:element this={`h${headingLevel}`} class="book-title flex items-center gap-2 text-xl font-bold">
     <span>
       {book.book?.title}{book.book?.subtitle
