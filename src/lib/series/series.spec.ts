@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approxBookCount, filterSeries, pickRandomRanges, sortByReading, type Series } from './series';
+import { approxBookCount, filterSeries, limitSorts, pickRandomRanges, sortByReading, type Series } from './series';
 
 const series = (s: Partial<Series> & { name: string }): Series => ({
 	displayName: s.name,
@@ -94,5 +94,17 @@ describe('pickRandomRanges', () => {
 	it('指定した数だけ選び、本がなければ空', () => {
 		expect(pickRandomRanges(list, 10, 5)).toHaveLength(10);
 		expect(pickRandomRanges([], 10, 5)).toEqual([]);
+	});
+});
+
+describe('limitSorts', () => {
+	it('ちくまプリマー新書からは請求記号順を外す', () => {
+		const shelf = { name: 'chikuma-primer-shinsho', sorts: ['callId', 'year'] };
+		expect(limitSorts(shelf).sorts).toEqual(['year']);
+	});
+
+	it('ほかの書架はそのまま', () => {
+		const shelf = { name: 'chikuma-shinsho', sorts: ['callId', 'year'] };
+		expect(limitSorts(shelf)).toBe(shelf);
 	});
 });

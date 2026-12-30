@@ -98,3 +98,12 @@ export function pickRandomRanges(
 		return { series, offset: Math.max(0, Math.min(position, series.count - size)) };
 	});
 }
+
+/** 請求記号順を出さない書架。oc-lib は番号のある書架すべてに出すので、ここで外す。 */
+const WITHOUT_CALL_ID_SORT = new Set(['chikuma-primer-shinsho']);
+
+/** 書架で選べる並べ替えを絞る。請求記号順を外した書架は、残りの先頭(発行年順)が初期の並びになる。 */
+export function limitSorts<T extends { name: string; sorts?: string[] }>(shelf: T): T {
+	if (!WITHOUT_CALL_ID_SORT.has(shelf.name) || !shelf.sorts) return shelf;
+	return { ...shelf, sorts: shelf.sorts.filter((s) => s !== 'callId') };
+}
