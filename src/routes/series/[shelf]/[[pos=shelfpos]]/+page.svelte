@@ -11,6 +11,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import BuyLinks from '#lib/BuyLinks.svelte';
 	import OgMeta from '#lib/OgMeta.svelte';
 	import LoadingMark from '#lib/series/LoadingMark.svelte';
 	import { seriesPath } from '#lib/series/series.ts';
@@ -100,6 +101,12 @@
 		{/snippet}
 		{#snippet loadingMark()}
 			<LoadingMark />
+		{/snippet}
+		<!-- モバイルでは本の詳細をこちら側で開くので、iframe/+page.svelte と同じものを渡す -->
+		{#snippet bookActions(book)}
+			{#if book.isbn}
+				<BuyLinks isbn={book.isbn} />
+			{/if}
 		{/snippet}
 	</ShelfEmbed>
 </div>
