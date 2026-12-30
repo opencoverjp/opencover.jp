@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { waitUntil } from 'cloudflare:workers';
 import { dev } from '$app/env';
-import type { Shelf } from '@opencoverjp/honbaco-ui/shelf';
+import type { Shelf, ShelfBook } from '@opencoverjp/honbaco-ui/shelf';
 import { describeShelves, type SeriesCatalog } from '#lib/series/description.ts';
-import { isPublic, sortByReading, type Series } from '#lib/series/series.ts';
+import { isPublic, seriesBookPath, sortByReading, type Series } from '#lib/series/series.ts';
 import { isStaging } from '#lib/staging.ts';
 import { UPSTREAM } from './upstream';
 
@@ -14,7 +14,7 @@ const LIST_MAX_AGE_SECONDS = 300;
 const CATALOG_TIMEOUT_MS = 5000;
 
 /** oc-lib の JSON を取る。404 はそのまま 404、ほかの失敗は 502 にする。 */
-export async function fetchLib(path: string) {
+export async function fetchLib(path: string, notFound = 'シリーズが見つかりませんでした。') {
 	let response: Response;
 	try {
 		response = await fetch(`${UPSTREAM.lib}${path}`);
@@ -22,7 +22,7 @@ export async function fetchLib(path: string) {
 		console.error('oc-lib request failed:', path, e);
 		error(502, 'シリーズの情報を取得できませんでした。');
 	}
-	if (response.status === 404) error(404, 'シリーズが見つかりませんでした。');
+	if (response.status === 404) error(404, notFound);
 	if (!response.ok) {
 		console.error(`oc-lib returned ${response.status} for ${path}`);
 		error(502, 'シリーズの情報を取得できませんでした。');
@@ -123,4 +123,31 @@ export async function findSeries(
 	const shelf = (await loadShelves(origin)).find((s) => s.name === name);
 	if (!shelf) error(404, 'シリーズが見つかりませんでした。');
 	return { series: toSeries(shelf), shelf };
+}
+
+/** oc-lib が返すシリーズの本 1 冊。 */
+export interface SeriesBook extends Omit<ShelfBook, 'publisherUrl'> {
+	isbn: string;
+	/** 属する書架名 */
+	shelfName: string;
+	pages?: number | null;
+	/** 出版社の目録のページ */
+	publisherUrl?: string | null;
+	authors?: { name: string; role?: string }[] | null;
+}
+
+/** ISBN-13 からシリーズの本を引く(シリーズの本は oc-lib の id が ISBN-13)。無ければ 404。 */
+export async function findSeriesBook(isbn: string): Promise<SeriesBook> {
+	return fetchLib(`/libs/series/book/${isbn}`, '本が見つかりませんでした。');
+}
+
+/** 公開中のシリーズの本なら、そのページのパス。それ以外や、調べられなかったときは null。 */
+export async function findPublicBookPath(origin: string, isbn: string): Promise<string | null> {
+	try {
+		const { shelfName } = await findSeriesBook(isbn);
+		const { series } = await findSeries(origin, shelfName);
+		return isPublic(series) ? seriesBookPath(shelfName, isbn) : null;
+	} catch {
+		return null;
+	}
 }

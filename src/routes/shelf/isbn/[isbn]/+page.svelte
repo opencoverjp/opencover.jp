@@ -1,7 +1,7 @@
 <script>
   import { ChevronLeft, ChevronRight } from "@lucide/svelte";
   import Bookshelf from "../../../../lib/Bookshelf.svelte";
-  import BookCard from "./BookCard.svelte";
+  import BookCard from "../../../../lib/BookCard.svelte";
   import { spineSrc } from "../../../../lib/cover";
   import ShareButtons from "../../../../lib/ShareButtons.svelte";
   import OgMeta from "../../../../lib/OgMeta.svelte";
@@ -177,7 +177,7 @@
 <OgMeta
   title={meta.title}
   description={meta.description}
-  url={meta.url}
+  url={meta.canonical}
   image={meta.image}
   type={meta.type}
 />

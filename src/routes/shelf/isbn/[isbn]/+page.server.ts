@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { shelfColorFor } from '#lib/shelfColor.ts';
 import { parseShelfIsbns } from '#lib/server/shelf.ts';
+import { findPublicBookPath } from '#lib/server/series.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, params, url }) => {
@@ -17,6 +18,10 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
   if (params.isbn !== canonicalPath) {
     redirect(301, `/shelf/isbn/${canonicalPath}${url.search}`);
   }
+
+  // 対応シリーズの本 1 冊なら、検索エンジンにはシリーズ側のページを正規とする
+  const seriesBookPath =
+    isbns.length === 1 ? findPublicBookPath(url.origin, isbns[0]) : Promise.resolve(null);
 
   const results = await Promise.all(
     isbns.map(async (isbn) => {
@@ -49,7 +54,9 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
       title: `${title} – opencover`,
       description: `opencoverの${title}です。あなたの本棚を作りましょう。`,
       image: `https://opencover.jp/api/og/${canonicalPath}`,
+      /** 共有に使う、この本棚の URL */
       url: `https://opencover.jp/shelf/isbn/${canonicalPath}`,
+      canonical: `https://opencover.jp${(await seriesBookPath) ?? `/shelf/isbn/${canonicalPath}`}`,
       type: 'article'
     }
   };
