@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Breadcrumb } from '@opencoverjp/honbaco-ui';
 	import {
+		BookUrl,
 		markTourSeen,
 		ShelfEmbed,
 		shelfSearch,
@@ -15,7 +16,6 @@
 	import BuyLinks from '#lib/BuyLinks.svelte';
 	import OgMeta from '#lib/OgMeta.svelte';
 	import LoadingMark from '#lib/series/LoadingMark.svelte';
-	import { BookUrl } from '#lib/series/bookUrl.ts';
 	import { seriesBookPath, seriesPath } from '#lib/series/series.ts';
 
 	let { data } = $props();
