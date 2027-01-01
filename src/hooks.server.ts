@@ -10,9 +10,12 @@ const FRAME_ANCESTORS =
 
 export const handle: Handle = async (input) => {
 	const response = await handleShelfViewer(input);
-	// ステージングは検索に載せない
-	if (isStaging) response.headers.set('x-robots-tag', 'noindex, nofollow');
-	return response;
+	if (!isStaging) return response;
+	// ステージングは検索に載せない。キャッシュから返した応答などはヘッダーを
+	// 変更できないので、作り直してから付ける
+	const copy = new Response(response.body, response);
+	copy.headers.set('x-robots-tag', 'noindex, nofollow');
+	return copy;
 };
 
 const handleShelfViewer: Handle = async ({ event, resolve }) => {
