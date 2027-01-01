@@ -43,11 +43,10 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="manifest" href="/site.webmanifest">
 	{#if !isUntracked}
-	<!-- Google タグ。/7cye/ は Cloudflare の Google tag gateway の計測パスで、GTM-MPGLQ8VW を返す
-	     (開発サーバーには無い)。gateway を無効にしたりパスを変えたりすると計測が止まるので、
-	     ここも直すこと。この script を変えたら vite.config.js の CSP のハッシュも替える。
-	     gateway が自動で差し込む script は CSP で止まる(コンソールにエラーが2件出る)。 -->
-	{@html `<script>(function(w,d,s,l){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='/7cye/';f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer');</script>`}
+	<!-- Google タグ(GTM-MPGLQ8VW)。Cloudflare の Google tag gateway は使わない: 有効にすると
+	     同じタグの script を自動で差し込み、それが CSP で止まってコンソールにエラーが出る。
+	     この script を変えたら vite.config.js の CSP のハッシュも替える。 -->
+	{@html `<script>(function(w,d,s,l){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id=GTM-MPGLQ8VW';f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer');</script>`}
   {@html `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "93b323d9ed184579948095473421a257"}'></script>`}
 	{/if}
 </svelte:head>

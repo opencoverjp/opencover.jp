@@ -21,7 +21,7 @@ export default defineConfig({
 						'self',
 						'unsafe-hashes',
 						// Google タグ(src/routes/+layout.svelte)
-						'sha256-jKSn83P+hT5OBBXEv63S0x7qVV0r1SSAliFgj5pZLWU=',
+						'sha256-oKDMWV+9aoKtMl5qh/t23XA+/OiJIdX2WFE0IV+GzHs=',
 						'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I=',
 						// 書架ページ(honbaco-ui の ShelfEmbed)が枠の高さを決めるインライン script。
 						// honbaco-ui を上げて CSP 違反が出たら、コンソールに出るハッシュに替える
