@@ -30,8 +30,8 @@ importers:
         version: 8.5.35
     devDependencies:
       '@opencoverjp/honbaco-ui':
-        specifier: ^0.6.0
-        version: 0.6.0(svelte@5.63.0)
+        specifier: ^0.8.0
+        version: 0.8.0(svelte@5.63.0)
       '@rollup/pluginutils':
         specifier: ^5.6.1
         version: 5.6.1
@@ -502,8 +502,8 @@ packages:
     peerDependencies:
       svelte: ^5
 
-  '@opencoverjp/honbaco-ui@0.6.0':
-    resolution: {integrity: sha512-qJaaOw1p7xIbWdtr5Fpckkc5H6g6ZjSxvyDhre5I5BMZs9Dd6u8Q8QzvJizmdb8Y+7gqdp3b4SCS1kO4YYoX7Q==, tarball: https://npm.pkg.github.com/download/@opencoverjp/honbaco-ui/0.6.0/20e8f6270d6287b475a2f14591046c5c64d313ae}
+  '@opencoverjp/honbaco-ui@0.8.0':
+    resolution: {integrity: sha512-kzv1xuBFaXkEP8URkgd+ktYbCmBUJcxdLyAUVrR5EPfDx6Pt8g2UWU5lgEPcqgvz/ANHGmPYmWuF6XqeodVNvw==, tarball: https://npm.pkg.github.com/download/@opencoverjp/honbaco-ui/0.8.0/e94dca28e787dee5c748305ea01004432bbd484a}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -1795,7 +1795,7 @@ snapshots:
     dependencies:
       svelte: 5.63.0
 
-  '@opencoverjp/honbaco-ui@0.6.0(svelte@5.63.0)':
+  '@opencoverjp/honbaco-ui@0.8.0(svelte@5.63.0)':
     dependencies:
       '@lucide/svelte': 0.564.0(svelte@5.63.0)
       d3: 7.9.2
