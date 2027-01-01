@@ -2,7 +2,7 @@ import isbn3 from 'isbn3';
 import { ADMIN_API_KEY } from '$app/env/private';
 
 /**
- * 表紙の JSON(oc-api の /v1/cover と同じ形)。/api/v1/cover/{isbn}(BookFront)と
+ * 表紙の JSON(oc-api の /v1/cover と同じ形)。/api/v1/cover/{isbn}(Book)と
  * /api/cover-info/isbn/{isbn}(honbaco-ui の setCoverApiBase)が返す。
  *
  * oc-api の公開 /v1/cover は opencover の生成画像しか返さない。表紙に openBD / Google Books の

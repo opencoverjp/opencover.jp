@@ -1,12 +1,21 @@
 <script>
+  import { Book3D } from "@opencoverjp/honbaco-ui/book3d";
+  import CoverPlaceholder from "./CoverPlaceholder.svelte";
+  import SpinePlaceholder from "./SpinePlaceholder.svelte";
+  import { fetchBib } from "./bib";
+  import {
+    fetchCover,
+    fetchStyle,
+    generatedFrontSrc,
+    opencoverSource,
+    preloadBook,
+    spineSrc,
+    whenIdle,
+  } from "./cover";
   import { untrack } from "svelte";
-  import { Tween } from "svelte/motion";
-  import { cubicInOut } from "svelte/easing";
-  import BookFront from "./BookFront.svelte";
-  import BookSpine from "./BookSpine.svelte";
-  import { fetchStyle, preloadBook, whenIdle } from "./cover";
 
-  // tilt: 表紙を表示するときの斜めの角度(度)。表紙をこの角度だけ奥へ、背表紙を (90 - tilt) 度だけ奥へ回す
+  // 立体の描画(角度・重なり・回転の動き)は honbaco-ui の Book3D に任せ、ここでは画像・出典・リンクを扱う。
+  // tilt: 表紙を表示するときの斜めの角度(度)
   // overlap: 表紙表示のとき、左隣の本の後ろに表紙を潜り込ませる割合(0〜1、見かけの表紙幅に対する比)
   // showCredit: 表紙の出典を本の下に表示するか(false のときは onsource で親に渡して、親が表示する)
   // onsource: 表示中の表紙の出典 { name, link }(表紙を表示していないときは null)を親に知らせる
@@ -23,58 +32,86 @@
     spineShadow = true,
   } = $props();
 
-  // 表紙と背表紙の境目(下端)を視点にした透視投影。下端は棚に接したまま、奥の辺ほど上端が下がる
-  const PERSPECTIVE = 1600;
-
   // scaleの初期値のみを取得して警告を抑制
   let height = $state(173 * untrack(() => scale));
 
-  let displaySides = $derived(book.displaySides);
-  let showFront = $derived(!!displaySides?.find((d) => d === "front"));
+  let isbn = $derived(book?.isbn);
+  let showFront = $derived(!!book.displaySides?.includes("front"));
 
-  // 表紙表示の切り替えを、本が棚の上で回転するようにアニメーションする。
-  // t = 0: 背表紙が正面(表紙は真横を向いて見えない) / t = 1: 表紙と背表紙を斜めから見た状態
-  const turn = new Tween(untrack(() => (showFront ? 1 : 0)), {
-    duration: 500,
-    easing: cubicInOut,
-  });
+  // ---- 背表紙 ----
+  // 画像は実寸比(約 5px/mm、新書で高さ 865px)で生成されている。全冊に同じ倍率を掛けて、
+  // 判型ごとの高さ・厚みの違いをそのまま出す(新書が 400px になる倍率。BookSpine と同じ)
+  const SPINE_SCALE = 400 / 865;
+  // 画像の実寸(読み込み前・失敗時は新書サイズで仮置き)
+  const DEFAULT_SPINE = { width: 65, height: 865 };
+  let spineSize = $state.raw(DEFAULT_SPINE);
   $effect(() => {
-    turn.target = showFront ? 1 : 0;
+    spineSize = DEFAULT_SPINE;
+    if (!isbn) return;
+    const img = new Image();
+    const apply = () => {
+      if (img.naturalHeight > 0) {
+        spineSize = { width: img.naturalWidth, height: img.naturalHeight };
+      }
+    };
+    img.onload = apply;
+    img.src = spineSrc(isbn);
+    // キャッシュ済みだと onload が発火しないことがあるため即時チェック
+    if (img.complete) apply();
+    return () => {
+      img.onload = null;
+    };
   });
-  let t = $derived(turn.current);
-  // 回転中・回転後(表紙が少しでも見えている)は立体表示にする
-  let is3d = $derived(t > 0);
+  let bookHeight = $derived(Math.round(spineSize.height * SPINE_SCALE));
+  let thickness = $derived(spineSize.width * SPINE_SCALE);
 
-  let frontAngle = $derived(-90 + (90 - tilt) * t);
-  let spineAngle = $derived((90 - tilt) * t);
-  let frontTransform = $derived(`perspective(${PERSPECTIVE}px) rotateY(${frontAngle}deg)`);
-  let spineTransform = $derived(`perspective(${PERSPECTIVE}px) rotateY(${spineAngle}deg)`);
-
-  // 回転してもレイアウト上の幅は変わらないので、見かけの幅に合わせて余白を詰める
-  // (表紙は左側、背表紙は右側が縮む)
-  let frontWidth = $state(0);
-  let spineWidth = $state(0);
-  const rad = (deg) => (deg * Math.PI) / 180;
-  let frontShrink = $derived(frontWidth * (1 - Math.cos(rad(frontAngle))));
-  let spineShrink = $derived(spineWidth * (1 - Math.cos(rad(spineAngle))));
-  // 左隣と重ねる幅(回転アニメーション中は見かけの表紙幅に比例して変わる)
-  // 見かけの表紙の右端(本の左端からの距離)。出典をここに右揃えする
-  let frontVisibleWidth = $derived(Math.max(0, frontWidth - frontShrink));
-  let overlapPx = $derived(is3d ? overlap * frontVisibleWidth : 0);
-
-  // 表紙の出典(opencover / Google Books / openBD)。BookFront から受け取り、ボタンの外にリンクで出す。
-  let frontSource = $state(null);
+  // ---- 表紙 ----
+  // 取得した表紙 { isbn, imageUrl, source }。取得結果は cover.ts で共有しているので、先読み済みならすぐに決まる。
+  // 背表紙に戻したあとも残す(戻る回転の間は表紙がまだ見えている)
+  let loadedCover = $state.raw(null);
+  let cover = $derived(loadedCover?.isbn === isbn ? loadedCover : null);
   $effect(() => {
-    onsource?.(showFront ? frontSource : null);
+    const target = isbn;
+    if (!target || !showFront || untrack(() => cover)) return;
+    let cancelled = false;
+    fetchCover(target).then((c) => {
+      if (!cancelled) loadedCover = { ...c, isbn: target };
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+  // 外部書影が読み込めなければ、自前生成の表紙に切り替える(出典も変わる)
+  function handleFrontError() {
+    const imageUrl = generatedFrontSrc(isbn);
+    if (cover?.imageUrl !== imageUrl) {
+      loadedCover = { isbn, imageUrl, source: opencoverSource(isbn) };
+    }
+  }
+  let frontSource = $derived(showFront ? (cover?.source ?? null) : null);
+  $effect(() => {
+    onsource?.(frontSource);
   });
 
-  // 背表紙の表示高さ(画像の実寸から決まる)。表紙も同じ高さにして下揃えにする
-  let spineHeight = $state(400);
+  // 読み上げ用の書名
+  let bib = $state.raw(null);
+  $effect(() => {
+    bib = null;
+    const target = isbn;
+    if (!target || book.book?.title) return;
+    let cancelled = false;
+    fetchBib(target).then((b) => {
+      if (!cancelled) bib = b;
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+  let title = $derived(book.book?.title ?? bib?.title ?? "本");
 
   // book.isbnが変更されたときに高さを更新(取得結果は cover.ts で共有)。
   // ISBN が切り替わったら、古いレスポンスで高さを上書きしないようにする
   $effect(() => {
-    const isbn = book?.isbn;
     const currentScale = scale;
     if (!isbn) return;
     let cancelled = false;
@@ -89,84 +126,68 @@
   // 背表紙だけを表示している間に、表紙(JSON と画像)を空き時間に先読みしておく。
   // 「表紙を表示」に切り替えたときに、すぐ表紙が出るようにする
   $effect(() => {
-    const isbn = book?.isbn;
     if (!isbn || showFront) return;
-    return whenIdle(() => preloadBook(isbn, { front: true }));
+    const target = isbn;
+    return whenIdle(() => preloadBook(target, { front: true }));
   });
 
-  function handleBookClick(event, isbn) {
+  function handleBookClick(event) {
     event.preventDefault();
     event.stopPropagation();
-    const url = `/goto/amazon/${isbn}`;
-    window.open(url, "_blank");
+    window.open(`/goto/amazon/${isbn}`, "_blank");
   }
+
+  // 背表紙の見かけの幅。出典を表紙の右端(背表紙との境目)に揃えるのに使う
+  let spineVisibleWidth = $derived(thickness * Math.sin((tilt * Math.PI) / 180));
 </script>
 
-<div class="relative" style:margin-left={overlapPx ? `${-overlapPx}px` : undefined}>
+<div class="relative" style="--book3d-focus-color: var(--color-yslate-400)">
   <div
-    class="flex items-end gap-0.5 transition-all duration-300 ease-in-out"
+    class="flex items-end transition-all duration-300 ease-in-out"
     style="height: {height}px;"
   >
-    <!-- 本の画像(表紙・背表紙)は選択・ドラッグさせない。
-         dragstart は中の img から上がってくるので、ここでまとめて止める。
-         iOS の長押しメニュー(画像の保存など)も出さない -->
-    <button
-      ondragstart={(e) => e.preventDefault()}
-      class="select-none [-webkit-touch-callout:none] flex items-end hover:-translate-y-2 hover:brightness-105 transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yslate-400 {is3d
-        ? 'drop-shadow-xl drop-shadow-black/50'
-        : spineShadow
-          ? 'shadow-xl shadow-black/50 hover:ring hover:ring-yslate-400'
-          : 'hover:ring hover:ring-yslate-400'}"
-      onclick={(e) => handleBookClick(e, book.isbn)}
+    <Book3D
+      spineSrc={isbn ? spineSrc(isbn) : null}
+      frontSrc={cover?.imageUrl}
+      frontReferrerPolicy="no-referrer"
+      onfronterror={handleFrontError}
+      height={bookHeight}
+      {thickness}
+      turn={showFront ? 1 : 0}
+      {tilt}
+      {overlap}
+      shadow={showFront || spineShadow}
+      alt={title}
+      onclick={handleBookClick}
       {tabindex}
+      class={`hover:brightness-105 ${showFront ? "" : "hover:ring hover:ring-yslate-400"}`}
     >
-      {#if is3d}
-        <!-- 表紙：右下(背表紙との境目)を軸に、左側を奥へ倒す -->
-        <div
-          class="flex origin-bottom-right"
-          style:transform={frontTransform}
-          style:margin-left="{-frontShrink}px"
-          bind:clientWidth={frontWidth}
-        >
-          <BookFront
-            isbn={book.isbn}
-            displayHeight={spineHeight}
-            onsource={(s) => (frontSource = s)}
-          />
-        </div>
-        <!-- <BookFront isbn={book.isbn} --border-color={--border - color} /> -->
-      {/if}
-      {#if displaySides?.find((d) => d === "spine")}
-        <!-- 表紙を表示するときは、背表紙を左下(表紙との境目)を軸に右側を奥へ倒し、少し暗くする -->
-        <div
-          class="flex origin-bottom-left"
-          style:transform={is3d ? spineTransform : undefined}
-          style:filter={is3d ? `brightness(${1 - 0.1 * t})` : undefined}
-          style:margin-right={is3d ? `${-spineShrink}px` : undefined}
-          bind:clientWidth={spineWidth}
-        >
-          <BookSpine isbn={book.isbn} onheight={(h) => (spineHeight = h)} />
-        </div>
-      {/if}
-    </button>
+      <!-- 画像の読み込み中は、書誌データからタイトル・著者を描いたプレースホルダを出す -->
+      {#snippet spinePlaceholder()}
+        <SpinePlaceholder {isbn} />
+      {/snippet}
+      {#snippet frontPlaceholder()}
+        <CoverPlaceholder {isbn} />
+      {/snippet}
+    </Book3D>
   </div>
 
   <!-- 出典: 表紙の真下(棚板の上)に、表紙の右端に揃えて重ねる。レイアウトを押し上げないよう absolute -->
-  {#if showCredit && showFront && frontSource}
+  {#if showCredit && frontSource}
     {#if frontSource.link}
       <a
         href={frontSource.link}
         target="_blank"
         rel="noopener noreferrer"
-        class="absolute top-full -translate-x-full mt-1 text-xs text-yslate-700 hover:text-yslate-900 hover:underline whitespace-nowrap"
-        style:left="{frontVisibleWidth}px"
+        class="absolute top-full mt-1 text-xs text-yslate-700 hover:text-yslate-900 hover:underline whitespace-nowrap"
+        style:right="{spineVisibleWidth}px"
       >
         {frontSource.name}
       </a>
     {:else}
       <span
-        class="absolute top-full -translate-x-full mt-1 text-xs text-yslate-700 whitespace-nowrap"
-        style:left="{frontVisibleWidth}px"
+        class="absolute top-full mt-1 text-xs text-yslate-700 whitespace-nowrap"
+        style:right="{spineVisibleWidth}px"
       >
         {frontSource.name}
       </span>

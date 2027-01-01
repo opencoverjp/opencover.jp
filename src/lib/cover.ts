@@ -96,7 +96,7 @@ export function preloadBook(isbn: string, { front = false }: { front?: boolean }
 	fetchBib(isbn);
 	fetchStyle(isbn);
 	if (front) {
-		// 外部書影は Referer を付けると弾かれることがあるので、表示時(BookFront)と同じく送らない
+		// 外部書影は Referer を付けると弾かれることがあるので、表示時(Book)と同じく送らない
 		fetchCover(isbn).then((c) => preloadImage(c.imageUrl, "no-referrer"));
 	}
 }

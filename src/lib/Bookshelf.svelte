@@ -1,8 +1,9 @@
 <script>
   import { untrack } from "svelte";
-  import { Spring } from "svelte/motion";
+  import { fromAction } from "svelte/attachments";
   import isbn3 from "isbn3";
   import { CircleAlert, ChevronRight } from "@lucide/svelte";
+  import { pointerTilt } from "@opencoverjp/honbaco-ui/book3d";
   import Book from "./Book.svelte";
 
   // showCredits: 表紙の出典を各本の下に表示するか。false のときは credits(bindable)で親に渡す
@@ -87,11 +88,8 @@
 
   // 表紙表示の本を、枠の中のマウスの位置に応じて少しだけ回す(見る人が左右に動いたように見せる)。
   // マウスが右にあるほど右から見た形(背表紙が広く、表紙が狭く)になる。
-  // 背表紙のみの表示では Book が tilt を使わないので、何も変わらない
-  const TILT = 40; // Book の既定の角度(度)
-  const TILT_RANGE = 8; // 枠の左端・右端で TILT から変える角度(度)
-  // マウスの横位置(-1: 左端 〜 0: 中央 〜 1: 右端)。ばねでなめらかに追従させる
-  const pointerX = new Spring(0, { stiffness: 0.08, damping: 0.6 });
+  // 背表紙のみの表示と、タッチ操作・動きを減らす設定では回さない(pointerTilt・Book3D が判定する)
+  const TILT_RANGE = 8; // 枠の左端・右端で変える角度(度)
   let reduceMotion = $state(false);
   $effect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -100,16 +98,6 @@
     query.addEventListener('change', onchange);
     return () => query.removeEventListener('change', onchange);
   });
-  function handlePointerMove(event) {
-    // タッチ操作(スクロールやタップ)では回さない
-    if (event.pointerType !== 'mouse' || !anyFront || reduceMotion) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointerX.target = Math.max(-1, Math.min(1, x));
-  }
-  function handlePointerLeave() {
-    pointerX.target = 0;
-  }
   let validIsbn = $derived(books.every((book) => isbn3.parse(book?.isbn)?.isValid ?? false));
   // 本の並びが枠に収まらないとき(表紙付きで複数冊など)は、下端中央を基準に全体を縮小する。
   // transform はレイアウト幅を変えないので、縮小前の幅(offsetWidth)で比を計算できる
@@ -151,8 +139,7 @@
   style={frameStyle}
   style:--depth="{DEPTH}px"
   role="presentation"
-  onpointermove={handlePointerMove}
-  onpointerleave={handlePointerLeave}
+  {@attach fromAction(pointerTilt, () => ({ range: TILT_RANGE, disabled: !anyFront }))}
 >
   {#if link}
     <a
@@ -249,8 +236,9 @@
                 overlap={i > 0 ? 0.5 : 0}
                 showCredit={showCredits}
                 spineShadow={false}
-                tilt={TILT + TILT_RANGE * pointerX.current}
-                onsource={(s) => (sources[i] = s)}
+                onsource={(s) => {
+                  sources[i] = s;
+                }}
               />
             </div>
           {/each}
