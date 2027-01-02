@@ -49,7 +49,13 @@ export const load: PageServerLoad = async ({ params, parent, fetch }) => {
 			pos: place.pos,
 			neighbors: books
 				.filter((b) => b.isbn && b.isbn !== isbn)
-				.map((b) => ({ isbn: b.isbn, title: b.title ?? '', author: b.author ?? '' }))
+				.map((b) => ({
+					isbn: b.isbn,
+					title: b.title ?? '',
+					author: b.author ?? '',
+					binding: b.binding ?? null,
+					bindingSide: b.bindingSide ?? null
+				}))
 		};
 	}
 
