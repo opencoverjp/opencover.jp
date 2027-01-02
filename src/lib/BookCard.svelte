@@ -105,6 +105,8 @@
   <BookStage
     isbn={book.isbn}
     title={book.book?.title}
+    author={book.book?.author}
+    seriesTitle={book.book?.label}
     bindingSide={preview.bindingSide}
     binding={preview.binding}
     class="h-80 shrink-0 border-yslate-600 max-lg:border-b-2 lg:h-auto lg:w-[44%] lg:border-r-2"

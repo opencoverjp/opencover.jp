@@ -1,18 +1,25 @@
 <script lang="ts">
   import { Book3DPreview, fetchCoverSource, fetchCoverUrl, type Binding, type CoverSource } from "@opencoverjp/honbaco-ui";
+  import type { Bib } from "#lib/bib.ts";
+  import CoverPlaceholder from "#lib/CoverPlaceholder.svelte";
+  import SpinePlaceholder from "#lib/SpinePlaceholder.svelte";
 
   // 本を 3D で置く舞台。大きさは class で決め、本はその枠いっぱいに描く(ドラッグで回せる)。
   // 表紙は外部の書影があればそれを使い、提供元へのリンクを左下に出す
   interface Props {
     isbn: string;
     title?: string;
+    author?: string;
+    seriesTitle?: string;
     /** 背のある側。left は左綴じ(横書き) */
     bindingSide?: "right" | "left";
     /** 製本種別。null は不明(ソフトカバーとして描く) */
     binding?: Binding | null;
     class?: string;
   }
-  const { isbn, title = "", bindingSide = "right", binding = null, class: className = "" }: Props = $props();
+  const { isbn, title = "", author = "", seriesTitle = "", bindingSide = "right", binding = null, class: className = "" }: Props = $props();
+
+  const known = $derived<Bib>({ title, author, seriesTitle });
 
   let width = $state(0);
   let height = $state(0);
@@ -51,7 +58,16 @@
         {bindingSide}
         {binding}
         alt={title}
-      />
+      >
+        <!-- 初めての本は画像の生成に数秒かかるので、それまで書名と著者を出す。
+             縦横比は、画像が届く前に Book3D が使う値に合わせる -->
+        {#snippet spinePlaceholder()}
+          <SpinePlaceholder {isbn} {known} width={8} height={100} />
+        {/snippet}
+        {#snippet frontPlaceholder()}
+          <CoverPlaceholder {isbn} {known} width={60} height={100} />
+        {/snippet}
+      </Book3DPreview>
     </div>
   {/if}
   {#if cover?.source}
