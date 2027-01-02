@@ -1,5 +1,6 @@
 <script>
   import { ChevronLeft, ChevronRight } from "@lucide/svelte";
+  import { MediaQuery } from "svelte/reactivity";
   import Bookshelf from "../../../../lib/Bookshelf.svelte";
   import BookCard from "../../../../lib/BookCard.svelte";
   import { spineSrc } from "../../../../lib/cover";
@@ -20,6 +21,8 @@
   let scroller = $state();
   // 表示中のカードの番号(0 始まり)
   let current = $state(0);
+  // マウスなら本をドラッグで回せる。タッチでは、本の上のスワイプもカードの移動に使う
+  const finePointer = new MediaQuery("(pointer: fine)");
   // カードの幅(= 本文の列の内側の幅)と、画面左端から本文の列の内側までの距離
   let cardWidth = $state(0);
   let inset = $state(0);
@@ -146,7 +149,14 @@
           ]}
           style:width={cardWidth ? `${cardWidth}px` : "100%"}
         >
-          <BookCard {book} index={i + 1} />
+          <!-- 3D の本は重いので、表示中のカードとその両隣だけに描く -->
+          <BookCard
+            {book}
+            index={i + 1}
+            bindingSide={book.book.bindingSide}
+            turnable={finePointer.current}
+            active={Math.abs(i - current) <= 1}
+          />
           {#if i !== current}
             <!-- 前後のカードは薄く表示し、クリックでそのカードへ移動する -->
             <button
@@ -162,7 +172,7 @@
     </div>
   {:else}
     {#each books as book (book.isbn)}
-      <BookCard {book} index={0} />
+      <BookCard {book} bindingSide={book.book.bindingSide} />
     {/each}
   {/if}
 </div>
