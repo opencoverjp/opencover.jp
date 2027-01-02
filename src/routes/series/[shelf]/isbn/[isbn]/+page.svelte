@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { Breadcrumb } from '@opencoverjp/honbaco-ui';
+	import { Breadcrumb, NeighborBooks } from '@opencoverjp/honbaco-ui';
 	import BookCard from '#lib/BookCard.svelte';
-	import NeighborBooks from '#lib/NeighborBooks.svelte';
 	import OgMeta from '#lib/OgMeta.svelte';
-	import { seriesPath } from '#lib/series/series.ts';
+	import { seriesBookPath, seriesPath } from '#lib/series/series.ts';
 
 	let { data } = $props();
 	const { series, book, place, meta } = $derived(data);
@@ -73,7 +72,10 @@
 	{#if place?.neighbors.length}
 		<section class="my-10">
 			<h2 class="mb-4 text-lg font-semibold tracking-widest">書架で近くに並ぶ本</h2>
-			<NeighborBooks series={series.name} books={place.neighbors} />
+			<NeighborBooks
+				books={place.neighbors}
+				href={(book) => seriesBookPath(series.name, book.isbn)}
+			/>
 		</section>
 	{/if}
 </div>
