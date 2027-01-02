@@ -35,6 +35,13 @@ declare module 'cloudflare:workers' {
     EMAIL?: SendEmail;
     OG?: {
       shelf(isbns: string, options?: { bgColor?: string }): Promise<Response>;
+      /** 1 冊の本を 3D で描いた画像。背表紙が無ければ null(src/lib/server/bookOg.ts) */
+      book(input: {
+        id: string;
+        covers: string[];
+        bindingSide: 'right' | 'left';
+        site: 'opencover' | 'library' | 'honbaco';
+      }): Promise<{ jpeg: ArrayBuffer; complete: boolean } | null>;
     };
   };
 

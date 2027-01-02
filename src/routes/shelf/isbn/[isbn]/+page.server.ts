@@ -53,7 +53,8 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
     meta: {
       title: `${title} – opencover`,
       description: `opencoverの${title}です。あなたの本棚を作りましょう。`,
-      image: `https://opencover.jp/api/og/${canonicalPath}`,
+      // 1 冊なら本のページと同じ 3D の本、複数なら本棚
+      image: `https://opencover.jp/api/og/${isbns.length === 1 ? 'book/' : ''}${canonicalPath}`,
       /** 共有に使う、この本棚の URL */
       url: `https://opencover.jp/shelf/isbn/${canonicalPath}`,
       canonical: `https://opencover.jp${(await seriesBookPath) ?? `/shelf/isbn/${canonicalPath}`}`,
