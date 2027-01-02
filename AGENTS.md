@@ -38,7 +38,8 @@ than through the bindings.
 
 ### API Structure
 - `/api/bib/[isbn]`: Book bibliographic data
-- `/api/og/[isbn]`: OpenGraph image generation
+- `/api/og/[isbn]`: OpenGraph image generation (a shelf of spines)
+- `/api/og/book/[isbn]`: OpenGraph image of one book in 3D (`src/lib/server/bookOg.ts`, drawn by oc-image's `OgImages.book`), used by a series' book page and single-book `/shelf/isbn`. May contain openBD / Google Books covers: cache for a day at most, never store. Raise `OG_CACHE_VERSION` to drop cached images
 - `/api/style/isbn/[isbn]`: Book styling by ISBN (used for spine height)
 - `/api/v1/image/cover/spine/[isbn]`: Book spine image generation
 

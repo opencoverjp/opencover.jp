@@ -101,7 +101,7 @@ export const load: PageServerLoad = async ({ params, parent, fetch }) => {
 			title: `『${book.title}』(${series.displayName}) | opencover`,
 			description: `${series.displayName}『${book.title}』${facts.length ? `(${facts.join('、')})` : ''}の背表紙と書誌情報です。書架で近くに並ぶ本も見られます。`,
 			url,
-			image: `https://opencover.jp/api/og/${isbn}`
+			image: `https://opencover.jp/api/og/book/${isbn}`
 		},
 		jsonLd: bookJsonLd(book, series, url)
 	};
