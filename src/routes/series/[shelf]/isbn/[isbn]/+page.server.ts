@@ -9,6 +9,7 @@ import {
 	seriesBookPath,
 	seriesPath
 } from '#lib/series/series.ts';
+import { fetchBindingSide } from '#lib/server/bindingSide.ts';
 import { fetchLib, findSeriesBook, type SeriesBook } from '#lib/server/series.ts';
 import type { PageServerLoad } from './$types';
 
@@ -52,12 +53,13 @@ export const load: PageServerLoad = async ({ params, parent, fetch }) => {
 		};
 	}
 
-	const [book, place] = await Promise.all([
+	const [book, place, bindingSide] = await Promise.all([
 		findSeriesBook(isbn),
 		loadPlace().catch((e) => {
 			console.error('book place failed:', series.name, isbn, e);
 			return null;
-		})
+		}),
+		fetchBindingSide(isbn)
 	]);
 	if (book.shelfName !== series.name) redirect(301, seriesBookPath(book.shelfName, isbn));
 
@@ -79,8 +81,10 @@ export const load: PageServerLoad = async ({ params, parent, fetch }) => {
 			// 出版社の目録は http(s) のものだけリンクにする
 			publisherUrl: /^https?:\/\//.test(book.publisherUrl ?? '') ? book.publisherUrl! : null,
 			year: book.year ?? null,
-			pages: book.pages ?? null
+			pages: book.pages ?? null,
+			binding: book.binding ?? null
 		},
+		bindingSide,
 		place,
 		// 棚の位置が分かれば、その棚でこの本の詳細を開く
 		shelfHref: place

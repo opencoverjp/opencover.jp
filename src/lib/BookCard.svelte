@@ -1,8 +1,8 @@
 <script lang="ts">
   import isbn3 from "isbn3";
   import { MediaQuery } from "svelte/reactivity";
-  import { BookCover, fetchCoverSource, type CoverSource } from "@opencoverjp/honbaco-ui";
   import BookSpine from "#lib/BookSpine.svelte";
+  import BookStage from "#lib/BookStage.svelte";
   import { AD_NOTICE, shopLinks } from "#lib/shopLinks.ts";
 
   // 背表紙は Bookshelf(新書で高さ 400px)の 2 倍の大きさで表示し、カードの下端で切り取る。
@@ -39,73 +39,18 @@
   ];
 
   // headingLevel: 書名の見出しの段。本 1 冊のページでは 1 にする
-  // cover: 表紙も出す。書架で開く「本の詳細」(honbaco-ui の BookModal)と同じ画像
-  const {book, index, headingLevel = 3, cover = false} = $props();
-
-  // 表紙の出典。書影の提供元へのリンクを画像の下に出す
-  let coverSource = $state.raw<CoverSource | null>(null);
-  $effect(() => {
-    if (!cover) return;
-    const target = book.book;
-    coverSource = null;
-    fetchCoverSource(target).then((source) => {
-      if (book.book === target) coverSource = source;
-    });
-  });
+  // preview: 背表紙の代わりに、回せる 3D の本を出す。綴じ方向(bindingSide)と製本種別(binding)を渡す
+  const {book, index, headingLevel = 3, preview = null} = $props();
 
   const hyphenedIsbn = $derived(
     isbn3.parse(book.book?.isbn)?.isValid ? isbn3.parse(book.book?.isbn)?.isbn13h : "");
 
 </script>
 
-<!-- 枠の大きさは決まっているので、画像が届いても周りは動かない -->
-{#snippet front(width: string, height: string)}
-  <BookCover book={book.book} side="front" {width} {height} />
-  <div class="mt-2 h-4 text-center text-xs text-gray-500">
-    {#if coverSource?.link}
-      <a href={coverSource.link} target="_blank" rel="noopener" class="hover:text-gray-800">{coverSource.name}</a>
-    {:else}
-      {coverSource?.name}
-    {/if}
-  </div>
-{/snippet}
-
-<!-- 背景は上が明るく下が暗いグラデーション。
-     高さは Bookshelf(h-[500px])に揃え、内容が多いときだけ伸ばす -->
-<section class="relative mb-4 flex flex-col min-h-[500px] border-2 border-yslate-600 bg-linear-to-b from-yslate-50 to-yslate-200 p-6 rounded overflow-hidden">
-  {#if index > 0}
-    <!-- 左上の角にぴったり浮かべる(背表紙の上に重なる) -->
-    <div class="absolute top-0 left-0 z-10 px-4 py-2 text-sm bg-yslate-600 text-white rounded-br">{index}冊目</div>
-  {/if}
-  <!-- 背表紙 | コンテンツ -->
-  <div class="flex flex-1 gap-6">
-    <!-- 背表紙：高さはコンテンツに合わせて伸び、カードの下端(padding を打ち消して枠線まで)で
-         カード(overflow-hidden)に切り取られる。列では切り取らないので、左右に大きめの影が見える。
-         背表紙自体は絶対配置にして、列の高さに影響させない。
-         左上に「n冊目」(高さ 36px)が出るときは、重ならないよう padding 24px + mt-8 32px = 56px まで下げる -->
-    <div
-      class={["relative shrink-0 -mb-6 mx-2", { "mt-8": index > 0 }]}
-      style:width="{spineWidth}px"
-      aria-hidden="true"
-    >
-      <div
-        class="absolute top-0 left-0 w-max shadow-[0_6px_28px_rgb(0_0_0/0.35)]"
-        bind:clientWidth={spineWidth}
-      >
-        <BookSpine isbn={book.isbn} scale={spineScale} />
-      </div>
-    </div>
-
-    {#if cover}
-      <div class="hidden shrink-0 lg:block">{@render front("12rem", "17rem")}</div>
-    {/if}
-
+{#snippet info()}
     <!-- 書誌情報を上端、リンクを下端に揃える -->
     <div class="min-w-0 flex-1 flex flex-col justify-between gap-6">
     <div>
-    {#if cover}
-      <div class="mb-4 w-max lg:hidden">{@render front("7rem", "10rem")}</div>
-    {/if}
     <svelte:element this={`h${headingLevel}`} class="book-title flex items-center gap-2 text-xl font-bold">
     <span>
       {book.book?.title}{book.book?.subtitle
@@ -152,5 +97,52 @@
     </div>
   </div>
     </div>
+{/snippet}
+
+{#if preview}
+<!-- 本の舞台はカードの縁まで広げる。幅が狭いときは上、広いときは左に置く -->
+<section class="relative mb-4 flex flex-col min-h-[500px] border-2 border-yslate-600 bg-linear-to-b from-yslate-50 to-yslate-200 rounded overflow-hidden lg:flex-row">
+  <BookStage
+    isbn={book.isbn}
+    title={book.book?.title}
+    author={book.book?.author}
+    seriesTitle={book.book?.label}
+    bindingSide={preview.bindingSide}
+    binding={preview.binding}
+    class="h-80 shrink-0 border-yslate-600 max-lg:border-b-2 lg:h-auto lg:w-[44%] lg:border-r-2"
+  />
+  <div class="flex min-w-0 flex-1 p-6">
+    {@render info()}
   </div>
 </section>
+{:else}
+<!-- 背景は上が明るく下が暗いグラデーション。
+     高さは Bookshelf(h-[500px])に揃え、内容が多いときだけ伸ばす -->
+<section class="relative mb-4 flex flex-col min-h-[500px] border-2 border-yslate-600 bg-linear-to-b from-yslate-50 to-yslate-200 p-6 rounded overflow-hidden">
+  {#if index > 0}
+    <!-- 左上の角にぴったり浮かべる(背表紙の上に重なる) -->
+    <div class="absolute top-0 left-0 z-10 px-4 py-2 text-sm bg-yslate-600 text-white rounded-br">{index}冊目</div>
+  {/if}
+  <!-- 背表紙 | コンテンツ -->
+  <div class="flex flex-1 gap-6">
+    <!-- 背表紙：高さはコンテンツに合わせて伸び、カードの下端(padding を打ち消して枠線まで)で
+         カード(overflow-hidden)に切り取られる。列では切り取らないので、左右に大きめの影が見える。
+         背表紙自体は絶対配置にして、列の高さに影響させない。
+         左上に「n冊目」(高さ 36px)が出るときは、重ならないよう padding 24px + mt-8 32px = 56px まで下げる -->
+    <div
+      class={["relative shrink-0 -mb-6 mx-2", { "mt-8": index > 0 }]}
+      style:width="{spineWidth}px"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute top-0 left-0 w-max shadow-[0_6px_28px_rgb(0_0_0/0.35)]"
+        bind:clientWidth={spineWidth}
+      >
+        <BookSpine isbn={book.isbn} scale={spineScale} />
+      </div>
+    </div>
+
+    {@render info()}
+  </div>
+</section>
+{/if}

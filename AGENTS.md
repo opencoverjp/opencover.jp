@@ -22,7 +22,7 @@ OpenCover.jp is a SvelteKit web application deployed on Cloudflare Workers that 
 - **Package Manager**: pnpm with specific built dependencies config
 
 ### Key Components
-- **Book Components**: `Book.svelte` wraps honbaco-ui's `Book3D` (`/book3d` export; fix the 3D drawing there) and adds cover fetching, credits and the Amazon link. `BookSpine.svelte` (with `CoverImage.svelte`) is the flat spine in `BookCard`
+- **Book Components**: `Book.svelte` wraps honbaco-ui's `Book3D` (`/book3d` export; fix the 3D drawing there) and adds cover fetching, credits and the Amazon link. `BookSpine.svelte` (with `CoverImage.svelte`) is the flat spine in `BookCard`; on a series' book page `BookCard` (`preview`) shows `BookStage.svelte` instead, honbaco-ui's turnable `Book3DPreview` with the book's `bindingSide` from oc-bib (`src/lib/server/bindingSide.ts`, right if unregistered)
 - **Image Generation**: Delegated to the upstream `oc-image` worker; the OG route proxies via `src/lib/server/og.ts`
 - **API Routes**: RESTful endpoints under `/api/` for book data, images, and styles
 

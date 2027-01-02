@@ -5,20 +5,23 @@
 
   type Props = {
     isbn: string;
+    /** 分かっている書誌。渡すと取得しない */
+    known?: Bib | null;
     /** 背表紙の縦横比を決める幅・高さ(単位は任意。比だけを使う) */
     width?: number;
     height?: number;
   };
-  let { isbn, width = 65, height = 865 }: Props = $props();
+  let { isbn, known = null, width = 65, height = 865 }: Props = $props();
 
-  let bib = $state<Bib | null>(null);
+  let fetched = $state<Bib | null>(null);
+  const bib = $derived(known ?? fetched);
   $effect(() => {
     const target = isbn;
-    bib = null;
-    if (!target) return;
+    fetched = null;
+    if (!target || known) return;
     let cancelled = false;
     fetchBib(target).then((b) => {
-      if (!cancelled) bib = b;
+      if (!cancelled) fetched = b;
     });
     return () => {
       cancelled = true;

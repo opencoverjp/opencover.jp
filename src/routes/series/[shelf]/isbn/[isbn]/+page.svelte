@@ -37,7 +37,7 @@
 		book={{ isbn: book.isbn, book: { ...book, label: series.displayName } }}
 		index={0}
 		headingLevel={1}
-		cover
+		preview={{ bindingSide: data.bindingSide, binding: book.binding }}
 	/>
 
 	<div class="my-6 flex flex-wrap items-center justify-between gap-4">
