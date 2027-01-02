@@ -9,6 +9,8 @@ export type Bib = {
 	jaAuthor?: string;
 	seriesTitle?: string;
 	publisher?: string;
+	/** 綴じ方向。登録が無ければ付かない(右綴じとして扱う) */
+	bindingSide?: 'right' | 'left';
 };
 
 const cache = new Map<string, Promise<Bib | null>>();

@@ -5,6 +5,8 @@
   import { CircleAlert, ChevronRight } from "@lucide/svelte";
   import { pointerTilt } from "@opencoverjp/honbaco-ui/book3d";
   import Book from "./Book.svelte";
+  import { fetchBib } from "./bib";
+  import { arrangeBooks } from "./shelfLayout";
 
   // showCredits: 表紙の出典を各本の下に表示するか。false のときは credits(bindable)で親に渡す
   let {
@@ -84,10 +86,29 @@
     return () => clearTimeout(timer);
   });
 
+  // ---- 綴じ方向 ----
+  // 書誌(book.book)の付いた本はその値を、ISBN だけの本は書誌を取得して使う(取得結果は bib.ts で共有)。
+  // 分かるまでと、登録の無い本は右綴じにする
+  let fetchedSides = $state({});
+  $effect(() => {
+    for (const { isbn, book } of incomingBooks) {
+      if (!isbn || book) continue;
+      fetchBib(isbn).then((bib) => {
+        if (bib?.bindingSide) fetchedSides[isbn] = bib.bindingSide;
+      });
+    }
+  });
+  let sides = $derived(
+    books.map(({ isbn, book }) =>
+      (book ? book.bindingSide : fetchedSides[isbn]) === 'left' ? 'left' : 'right',
+    ),
+  );
+  let arrangement = $derived(arrangeBooks(sides));
+
   let anyFront = $derived(shownBooks.some((book) => book.displaySides?.includes('front')));
 
   // 表紙表示の本を、枠の中のマウスの位置に応じて少しだけ回す(見る人が左右に動いたように見せる)。
-  // マウスが右にあるほど右から見た形(背表紙が広く、表紙が狭く)になる。
+  // マウスが右にあるほど右から見た形(右綴じなら背表紙が広く、表紙が狭く)になる。
   // 背表紙のみの表示と、タッチ操作・動きを減らす設定では回さない(pointerTilt・Book3D が判定する)
   const TILT_RANGE = 8; // 枠の左端・右端で変える角度(度)
   let reduceMotion = $state(false);
@@ -228,12 +249,13 @@
           style:transform={fitScale < 1 ? `scale(${fitScale})` : undefined}
           bind:offsetWidth={rowWidth}
         >
-          <!-- 表紙表示で複数冊のときは、左の本ほど手前に置き、2 冊目以降は表紙の半分を左隣の後ろに重ねる -->
+          <!-- 表紙表示で複数冊のときは、綴じ方向の同じ隣の本の後ろに、表紙の半分を重ねる(shelfLayout.ts) -->
           {#each shownBooks as book, i}
-            <div class="relative" style:z-index={books.length - i}>
+            <div class="relative" style:z-index={arrangement[i].zIndex}>
               <Book
                 {book}
-                overlap={i > 0 ? 0.5 : 0}
+                overlap={arrangement[i].overlap}
+                bindingSide={sides[i]}
                 showCredit={showCredits}
                 spineShadow={false}
                 onsource={(s) => {
