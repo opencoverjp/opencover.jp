@@ -16,7 +16,7 @@
 
   // 立体の描画(角度・重なり・回転の動き)は honbaco-ui の Book3D に任せ、ここでは画像・出典・リンクを扱う。
   // tilt: 表紙を表示するときの斜めの角度(度)
-  // overlap: 表紙表示のとき、左隣の本の後ろに表紙を潜り込ませる割合(0〜1、見かけの表紙幅に対する比)
+  // overlap: 表紙表示のとき、表紙側の隣(右綴じは左隣、左綴じは右隣)の本の後ろに表紙を潜り込ませる割合(0〜1、見かけの表紙幅に対する比)
   // showCredit: 表紙の出典を本の下に表示するか(false のときは onsource で親に渡して、親が表示する)
   // onsource: 表示中の表紙の出典 { name, link }(表紙を表示していないときは null)を親に知らせる
   // spineShadow: 背表紙のみの表示で、本ごとに影をつけるか。並んだ本の影が隣に重ならないよう、
@@ -30,6 +30,8 @@
     showCredit = true,
     onsource = undefined,
     spineShadow = true,
+    // 背のある側(表紙から見て)。right = 右綴じ、left = 左綴じ
+    bindingSide = 'right',
   } = $props();
 
   // scaleの初期値のみを取得して警告を抑制
@@ -137,8 +139,9 @@
     window.open(`/goto/amazon/${isbn}`, "_blank");
   }
 
-  // 背表紙の見かけの幅。出典を表紙の右端(背表紙との境目)に揃えるのに使う
+  // 背表紙の見かけの幅。出典を表紙の背表紙側の端(右綴じは右端、左綴じは左端)に揃えるのに使う
   let spineVisibleWidth = $derived(thickness * Math.sin((tilt * Math.PI) / 180));
+  let creditPosition = $derived(`${bindingSide}: ${spineVisibleWidth}px`);
 </script>
 
 <div class="relative" style="--book3d-focus-color: var(--color-yslate-400)">
@@ -156,6 +159,7 @@
       turn={showFront ? 1 : 0}
       {tilt}
       {overlap}
+      {bindingSide}
       shadow={showFront || spineShadow}
       alt={title}
       onclick={handleBookClick}
@@ -172,7 +176,7 @@
     </Book3D>
   </div>
 
-  <!-- 出典: 表紙の真下(棚板の上)に、表紙の右端に揃えて重ねる。レイアウトを押し上げないよう absolute -->
+  <!-- 出典: 表紙の真下(棚板の上)に、表紙の背表紙側の端に揃えて重ねる。レイアウトを押し上げないよう absolute -->
   {#if showCredit && frontSource}
     {#if frontSource.link}
       <a
@@ -180,14 +184,14 @@
         target="_blank"
         rel="noopener noreferrer"
         class="absolute top-full mt-1 text-xs text-yslate-700 hover:text-yslate-900 hover:underline whitespace-nowrap"
-        style:right="{spineVisibleWidth}px"
+        style={creditPosition}
       >
         {frontSource.name}
       </a>
     {:else}
       <span
         class="absolute top-full mt-1 text-xs text-yslate-700 whitespace-nowrap"
-        style:right="{spineVisibleWidth}px"
+        style={creditPosition}
       >
         {frontSource.name}
       </span>
