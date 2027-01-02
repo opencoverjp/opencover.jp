@@ -154,6 +154,7 @@
             {book}
             index={i + 1}
             bindingSide={book.book.bindingSide}
+            binding={book.book.binding}
             turnable={finePointer.current}
             active={Math.abs(i - current) <= 1}
           />
@@ -172,7 +173,7 @@
     </div>
   {:else}
     {#each books as book (book.isbn)}
-      <BookCard {book} bindingSide={book.book.bindingSide} />
+      <BookCard {book} bindingSide={book.book.bindingSide} binding={book.book.binding} />
     {/each}
   {/if}
 </div>
