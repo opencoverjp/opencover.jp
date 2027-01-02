@@ -15,9 +15,13 @@
     bindingSide?: "right" | "left";
     /** 製本種別。null は不明(ソフトカバーとして描く) */
     binding?: Binding | null;
+    /** ドラッグで回せるか。false ならドラッグやスワイプは周りに譲る */
+    turnable?: boolean;
+    /** 本を描くか。false の間は背景だけにする */
+    active?: boolean;
     class?: string;
   }
-  const { isbn, title = "", author = "", seriesTitle = "", bindingSide = "right", binding = null, class: className = "" }: Props = $props();
+  const { isbn, title = "", author = "", seriesTitle = "", bindingSide = "right", binding = null, turnable = true, active = true, class: className = "" }: Props = $props();
 
   const known = $derived<Bib>({ title, author, seriesTitle });
 
@@ -29,6 +33,7 @@
   const cover = $derived(loaded?.isbn === isbn ? loaded : null);
 
   $effect(() => {
+    if (!active) return;
     const target = isbn;
     const book = { isbn, title };
     let cancelled = false;
@@ -45,7 +50,7 @@
 </script>
 
 <div class={["relative overflow-hidden bg-yslate-50", className]} bind:clientWidth={width} bind:clientHeight={height}>
-  {#if width && height}
+  {#if active && width && height}
     <!-- 絶対配置にして、本の大きさが枠の大きさに影響しないようにする -->
     <div class="absolute inset-0">
       <Book3DPreview
@@ -57,6 +62,7 @@
         color="var(--color-yslate-50)"
         {bindingSide}
         {binding}
+        {turnable}
         alt={title}
       >
         <!-- 初めての本は画像の生成に数秒かかるので、それまで書名と著者を出す。
