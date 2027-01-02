@@ -22,7 +22,7 @@ OpenCover.jp is a SvelteKit web application deployed on Cloudflare Workers that 
 - **Package Manager**: pnpm with specific built dependencies config
 
 ### Key Components
-- **Book Components**: `Book.svelte` wraps honbaco-ui's `Book3D` (`/book3d` export; fix the 3D drawing there) and adds cover fetching, credits and the Amazon link. `BookCard` (a series' book page and `/shelf/isbn`) shows the book in `BookStage.svelte`, honbaco-ui's turnable `Book3DPreview` with the book's `bindingSide` from oc-bib (`src/lib/server/bindingSide.ts` on the series page, the bib itself on `/shelf/isbn`; right if unregistered) and its series' `binding` (oc-lib's book on the series page, the bib on `/shelf/isbn`; softcover if unknown)
+- **Book Components**: `Book.svelte` wraps honbaco-ui's `Book3D` (`/book3d` export; fix the 3D drawing there) and adds cover fetching, credits and the Amazon link. `BookCard` (a series' book page and `/shelf/isbn`) shows the book in `BookStage.svelte`, honbaco-ui's turnable `Book3DPreview` with the book's `bindingSide` from oc-bib (`src/lib/server/bindingSide.ts` on the series page, the bib itself on `/shelf/isbn`; right if unregistered) and its series' `binding` (oc-lib's book on the series page, the bib on `/shelf/isbn`; softcover if unknown). `NeighborBooks.svelte` draws the neighbouring books on the series page with `Book3DPreview` too (no backdrop, loaded as the list comes near); keep it in step with lib.honbaco.com's
 - **Image Generation**: Delegated to the upstream `oc-image` worker; the OG route proxies via `src/lib/server/og.ts`
 - **API Routes**: RESTful endpoints under `/api/` for book data, images, and styles
 

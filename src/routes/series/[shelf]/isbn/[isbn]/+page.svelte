@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Breadcrumb } from '@opencoverjp/honbaco-ui';
 	import BookCard from '#lib/BookCard.svelte';
-	import { spineSrc } from '#lib/cover.ts';
+	import NeighborBooks from '#lib/NeighborBooks.svelte';
 	import OgMeta from '#lib/OgMeta.svelte';
-	import { seriesBookPath, seriesPath } from '#lib/series/series.ts';
+	import { seriesPath } from '#lib/series/series.ts';
 
 	let { data } = $props();
 	const { series, book, place, meta } = $derived(data);
@@ -73,29 +73,7 @@
 	{#if place?.neighbors.length}
 		<section class="my-10">
 			<h2 class="mb-4 text-lg font-semibold tracking-widest">書架で近くに並ぶ本</h2>
-			<ul class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-				{#each place.neighbors as neighbor (neighbor.isbn)}
-					<li>
-						<a
-							href={seriesBookPath(series.name, neighbor.isbn)}
-							class="flex h-28 items-center gap-4 rounded p-2 hover:bg-yslate-100"
-						>
-							<span class="flex w-10 shrink-0 justify-center">
-								<img
-									src={spineSrc(neighbor.isbn)}
-									alt=""
-									loading="lazy"
-									class="h-24 w-auto max-w-full object-contain shadow"
-								/>
-							</span>
-							<span class="min-w-0">
-								<span class="line-clamp-2 font-semibold">{neighbor.title}</span>
-								<span class="line-clamp-1 text-sm text-gray-600">{neighbor.author}</span>
-							</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
+			<NeighborBooks series={series.name} books={place.neighbors} />
 		</section>
 	{/if}
 </div>
